@@ -41,7 +41,10 @@ service cloud.firestore {
       allow update: if isIoLead()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points'])
         && request.resource.data.points >= resource.data.points;
-      allow delete: if signedIn() && request.auth.uid == userId;
+      // нельзя удалить аккаунт, пока есть долг
+      allow delete: if signedIn() && request.auth.uid == userId
+        && !(exists(/databases/$(database)/documents/loans/$(userId))
+             && get(/databases/$(database)/documents/loans/$(userId)).data.debt > 0);
     }
 
     match /leaders/{leaderId} {
@@ -73,6 +76,27 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // казна фракции: читают все вошедшие, меняют владелец и заместители
+    match /treasury/{id} {
+      allow read: if signedIn();
+      allow write: if isLeader();
+    }
+
+    // кредиты: игрок может только увеличить свой долг (до 50 000), списывают долг владелец и заместители
+    match /loans/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isLeader());
+      allow create: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['nick', 'debt', 'at', 'last'])
+        && request.resource.data.debt > 0 && request.resource.data.debt <= 50000;
+      allow update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['debt', 'last'])
+        && request.resource.data.debt > resource.data.debt && request.resource.data.debt <= 50000;
+      allow update: if isLeader()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['debt', 'last'])
+        && request.resource.data.debt >= 0 && request.resource.data.debt <= 50000;
+      allow delete: if isLeader();
+    }
+
     // главный приказ: читают все вошедшие, пишет только владелец сайта
     match /orders/{id} {
       allow read: if signedIn();
@@ -84,7 +108,7 @@ service cloud.firestore {
       allow read: if isLeader();
       allow create: if signedIn() && (
         (canGive() && request.resource.data.actorId == request.auth.uid)
-        || (request.resource.data.targetId == request.auth.uid && request.resource.data.kind == 'code'));
+        || (request.resource.data.targetId == request.auth.uid && request.resource.data.kind in ['code', 'loan']));
       allow update, delete: if false;
     }
   }

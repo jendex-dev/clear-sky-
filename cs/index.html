@@ -383,6 +383,15 @@ body.playing .eq i:nth-child(4){animation-delay:-.15s}body.playing .eq i:nth-chi
 @media (max-width:1100px){.brow.items{grid-template-columns:1fr 1fr}.brow.items .field:first-child{grid-column:1/-1}.brow.grid4{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.brow.grid3,.brow.grid2{grid-template-columns:1fr}}
 select{appearance:auto}
+.col3{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+.col3 .card.code{flex:1 1 0;min-height:280px}
+.col3 .card.loan{flex:0 0 auto}
+.money{font-family:var(--f-display);font-size:34px;letter-spacing:.04em;color:var(--merit);font-variant-numeric:tabular-nums}
+.sect.treasury{border-color:rgba(233,200,90,.4)}
+.debt-line{font-family:var(--f-display);font-size:22px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.debt-line.owes{color:var(--bad)}
+#bg.wall{background-size:contain;background-repeat:no-repeat;background-position:center;animation:none;opacity:.85;filter:none}
+@media (max-width:1100px){.col3{grid-column:1/-1}}
 #toasts{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:50;display:grid;gap:8px;justify-items:end;pointer-events:none}
 .toast{padding:12px 18px;background:rgba(var(--ink-rgb),.97);border:1px solid var(--ice);box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:min(420px,90vw);animation:rise .3s ease both}
 .toast.bad{border-color:var(--bad)}.toast.good{border-color:var(--ok)}
@@ -527,6 +536,32 @@ select{appearance:auto}
         <header><h2>Заслуги</h2><p>Паки снаряжения, покупаются по порядку</p></header>
         <div class="scroll" id="shop-packs"></div>
       </article>
+      <div class="col3">
+      <article class="box card loan">
+        <header><h2>Казна</h2><p>Деньги фракции и кредиты</p></header>
+        <div class="scroll">
+          <div class="sect treasury">
+            <h3>Деньги фракции</h3>
+            <div class="money" id="tr-amount">0</div>
+            <small id="tr-meta"></small>
+            <div id="tr-edit" hidden>
+              <div class="field" style="margin:0"><label for="tr-in">Сумма (только лидер и заместители)</label><input type="number" id="tr-in" min="0" max="1000000000" value="0"></div>
+              <div class="row2" style="margin-top:8px">
+                <button class="btn btn-sm" type="button" data-act="tr-set">Установить</button>
+                <button class="btn btn-sm" type="button" data-act="tr-add">Добавить</button>
+                <button class="btn btn-sm btn-danger" type="button" data-act="tr-sub" style="grid-column:1/-1">Убрать из казны</button>
+              </div>
+            </div>
+          </div>
+          <div class="sect" id="loan-box">
+            <h3>Взять кредит</h3>
+            <div>Ваш долг: <span class="debt-line" id="loan-debt">0</span></div>
+            <div class="field" style="margin:0"><label for="loan-n" id="loan-lbl">Сумма кредита</label><input type="number" id="loan-n" min="1" step="1" placeholder="Например, 10000"></div>
+            <button class="btn" type="button" data-act="loan" id="loan-btn">Взять кредит</button>
+            <small id="loan-note"></small>
+          </div>
+        </div>
+      </article>
       <article class="box card code">
         <header><h2>Код сбора</h2><p>Награда за участие в сборе</p></header>
         <div class="scroll">
@@ -562,6 +597,7 @@ select{appearance:auto}
           </div>
         </div>
       </article>
+      </div>
     </section>
 
     <!-- Главный приказ -->
@@ -617,6 +653,11 @@ select{appearance:auto}
             <button class="btn" type="button" data-act="skin" data-skin="green" id="skin-green">Добровольцев (зелёное)</button>
             <button class="btn" type="button" data-act="skin" data-skin="io" id="skin-io">ИО</button>
           </div>
+          <h2 style="margin-top:16px">Обои</h2>
+          <div class="skins">
+            <button class="btn" type="button" data-act="wall" data-wall="" id="wall-0">Камуфляж</button>
+            <button class="btn" type="button" data-act="wall" data-wall="q" id="wall-q">???</button>
+          </div>
         </div>
         <div class="account">
           <h2>Аккаунт</h2>
@@ -670,13 +711,22 @@ select{appearance:auto}
             </span>
           </div>
           <div class="adj-items" id="adj-items-wrap"><span class="adj-lbl">Предметы, купленные за очки (нажмите, чтобы забрать):</span><div id="adj-items" class="chips"></div></div>
+          <div class="adj-items" id="adj-debt-wrap" hidden>
+            <span class="adj-lbl">Долг: <b id="adj-debt-v">0</b></span>
+            <div class="adj-row" style="gap:8px;align-items:center">
+              <input type="number" id="adj-debt-n" min="1" placeholder="Сумма" style="width:130px">
+              <button class="btn btn-sm" type="button" data-act="debt-pay">Списать часть</button>
+              <button class="btn btn-sm" type="button" data-act="debt-all">Погасить полностью</button>
+              <label class="bchk"><input type="checkbox" id="adj-debt-tr" checked>зачислить в казну</label>
+            </div>
+          </div>
           <div id="adj-lead-wrap" class="adj-row" style="gap:8px">
             <button class="btn btn-sm" type="button" data-act="role" data-role="deputy" id="adj-lead">Назначить заместителем</button>
             <button class="btn btn-sm" type="button" data-act="role" data-role="io" id="adj-iolead">Назначить лидером ИО</button>
             <button class="btn btn-sm" type="button" data-act="role" data-role="member" id="adj-member">Назначить членом ИО</button>
           </div>
         </div>
-        <div class="acc-wrap"><table class="acc-table"><thead><tr><th>Ник</th><th>Ранг</th><th>Очки</th><th>Заслуги</th><th>Репутация</th></tr></thead><tbody id="acc-rows"></tbody></table></div>
+        <div class="acc-wrap"><table class="acc-table"><thead><tr><th>Ник</th><th>Ранг</th><th>Очки</th><th>Заслуги</th><th>Репутация</th><th>Долг</th></tr></thead><tbody id="acc-rows"></tbody></table></div>
         <small style="color:var(--muted)">Нажмите на игрока в списке: лидер ИО может выдавать только очки и назначать членов ИО. Лидер и заместители могут выдать или забрать очки и заслуги, забрать купленный предмет и (лидеру) назначить заместителя. Репутация — только у волонтёров.</small>
     </div>
       <div class="box wide" id="audit-box" hidden>
@@ -699,6 +749,8 @@ select{appearance:auto}
 const CONFIG = {
   // Ники Roblox, у которых открыта панель лидера (генерация кодов). Регистр не важен.
   LEADERS: ['boss_vertoletus'],
+  LOAN_MAX: 50000,       // максимум долга на игрока (в правилах Firebase тоже 50000)
+  CURRENCY: 'руб.',      // подпись денег
   REP_MAX: 2000,         // максимум репутации волонтёра
   REP_STEP: 25,          // репутация за одно задание
   MERIT_TO_POINTS: 15,   // 1 заслуга = 15 очков
@@ -785,7 +837,7 @@ const roleTag = id => { const x = allUsers.find(a => a.id === id); if (x && CONF
 const rnd = n => { const a = new Uint32Array(1); (window.crypto||{getRandomValues:x=>{x[0]=Math.random()*4294967296}}).getRandomValues(a); return a[0] % n; };
 const emailOf = nick => nick.toLowerCase() + '@' + CONFIG.EMAIL_DOMAIN;
 
-const defaultProfile = (nick, type) => ({ nick, nickLower:nick.toLowerCase(), type:type||'player', reputation:0, theme:type==='volunteer'?'green':'blue', merits:0, points:0, level:0,
+const defaultProfile = (nick, type) => ({ nick, nickLower:nick.toLowerCase(), type:type||'player', reputation:0, wall:'', theme:type==='volunteer'?'green':'blue', merits:0, points:0, level:0,
   extra:[], returned:[], used:[], made:[], music:{track:'', off:false, vol:.5}, createdAt:Date.now() });
 function normalize(p){
   const d = defaultProfile(p.nick || '?');
@@ -806,6 +858,24 @@ const FirebaseBackend = {
     const ref = this.fs.collection('users').doc(id), max = kind === 'reputation' ? CONFIG.REP_MAX : Infinity;
     return this.fs.runTransaction(async t => { const sn = await t.get(ref); const v = Math.min(max, Math.max(0, ((sn.data() || {})[kind] || 0) + delta)); t.update(ref, {[kind]: v}); return v; });
   },
+  watchTreasury(cb){ return this.fs.collection('treasury').doc('main').onSnapshot(s => cb(s.exists ? s.data() : null), () => {}); },
+  setTreasury(d){ return this.fs.collection('treasury').doc('main').set(d); },
+  adjustTreasury(delta, nick){
+    const ref = this.fs.collection('treasury').doc('main');
+    return this.fs.runTransaction(async t => { const sn = await t.get(ref); const v = Math.max(0, ((sn.data() || {}).amount || 0) + delta); t.set(ref, {amount:v, updatedAt:Date.now(), updatedBy:nick}); return v; });
+  },
+  async getLoan(id){ const sn = await this.fs.collection('loans').doc(id).get(); return sn.exists ? sn.data() : null; },
+  async listLoans(){ return (await this.fs.collection('loans').get()).docs.map(d => Object.assign({id:d.id}, d.data())); },
+  borrow(id, nick, amount, max){
+    const ref = this.fs.collection('loans').doc(id);
+    return this.fs.runTransaction(async t => {
+      const sn = await t.get(ref), d = sn.exists ? (sn.data().debt || 0) : 0, nv = d + amount;
+      if (nv > max) throw new Error('limit');
+      if (sn.exists) t.update(ref, {debt:nv, last:Date.now()}); else t.set(ref, {nick, debt:nv, at:Date.now(), last:Date.now()});
+      return nv;
+    });
+  },
+  setDebt(id, v){ return this.fs.collection('loans').doc(id).update({debt:v, last:Date.now()}); },
   watchConfig(cb){ return this.fs.collection('config').doc('main').onSnapshot(s => cb(s.exists ? s.data() : null), () => {}); },
   setConfig(data){ return this.fs.collection('config').doc('main').set(data); },
   clearConfig(){ return this.fs.collection('config').doc('main').delete(); },
@@ -877,7 +947,7 @@ let brand = {name:'Чистое Небо', sub:'Портал фракции'};
 function snapshotCfg(){
   return {
     brand:{name:brand.name, sub:brand.sub},
-    econ:{m2p:CONFIG.MERIT_TO_POINTS, p2m:CONFIG.POINTS_PER_MERIT, defReward:CONFIG.DEFAULT_REWARD, repMax:CONFIG.REP_MAX, repStep:CONFIG.REP_STEP},
+    econ:{m2p:CONFIG.MERIT_TO_POINTS, p2m:CONFIG.POINTS_PER_MERIT, defReward:CONFIG.DEFAULT_REWARD, repMax:CONFIG.REP_MAX, repStep:CONFIG.REP_STEP, loanMax:CONFIG.LOAN_MAX, cur:CONFIG.CURRENCY},
     ranks:RANKS.slice(),
     packs:PACKS.map(p => ({lvl:p.lvl, name:p.name, cost:p.cost, lines:p.items.filter(i => !i.id).map(i => i.t)})),
     items:ITEMS.map(i => ({id:i.id, n:i.n, p:i.p || 0, req:i.req, pack:i.pack || 0, ic:i.ic, note:i.note || '', custom:!!i.custom})),
@@ -892,6 +962,7 @@ function applyConfig(raw){
   const e = Object.assign({}, DEF_CFG.econ, c.econ || {});
   CONFIG.MERIT_TO_POINTS = num(e.m2p, 15, 1, 100000); CONFIG.POINTS_PER_MERIT = num(e.p2m, 25, 1, 100000);
   CONFIG.DEFAULT_REWARD = num(e.defReward, 5, 1, 999);
+  CONFIG.LOAN_MAX = num(e.loanMax, 50000, 1, 50000); CONFIG.CURRENCY = txt(e.cur, 'руб.', 10);
   CONFIG.REP_MAX = num(e.repMax, 2000, 1, 1000000); CONFIG.REP_STEP = num(e.repStep, 25, 1, CONFIG.REP_MAX);
   brand = {name:txt((c.brand || {}).name, DEF_CFG.brand.name, 40), sub:txt((c.brand || {}).sub, DEF_CFG.brand.sub, 60)};
   RANKS = Array.isArray(c.ranks) && c.ranks.length === 5 ? c.ranks.map((x, i) => txt(x, DEF_CFG.ranks[i], 30)) : DEF_CFG.ranks.slice();
@@ -930,7 +1001,9 @@ function renderBuilder(){
     <div class="field"><label>Сколько очков за 1 заслугу</label><input type="number" min="1" data-t="n" ${iv('econ.p2m', d.econ.p2m)}></div>
     <div class="field"><label>Награда кода по умолчанию</label><input type="number" min="1" max="999" data-t="n" ${iv('econ.defReward', d.econ.defReward)}></div>
     <div class="field"><label>Максимум репутации</label><input type="number" min="1" data-t="n" ${iv('econ.repMax', d.econ.repMax)}></div>
-    <div class="field"><label>Репутация за одно задание</label><input type="number" min="1" data-t="n" ${iv('econ.repStep', d.econ.repStep)}></div></div></div>
+    <div class="field"><label>Репутация за одно задание</label><input type="number" min="1" data-t="n" ${iv('econ.repStep', d.econ.repStep)}></div>
+    <div class="field"><label>Максимум кредита (до 50 000)</label><input type="number" min="1" max="50000" data-t="n" ${iv('econ.loanMax', d.econ.loanMax)}></div>
+    <div class="field"><label>Подпись денег</label><input type="text" maxlength="10" ${iv('econ.cur', d.econ.cur)}></div></div></div>
 
   <div class="bsec"><h3>Ранги</h3><small>Название ранга совпадает с названием формы. Всего пять уровней, как и комплектов формы.</small>
     <div class="brow grid4">${d.ranks.map((r, i) => `<div class="field"><label>${i === 0 ? 'Без пака' : 'Ранг ' + i}</label><input type="text" maxlength="30" ${iv('ranks.' + i, r)}></div>`).join('')}</div></div>
@@ -981,7 +1054,7 @@ async function saveBuilder(){
   if (d.rates.some(r => !String(r.t).trim())) return fail('У каждой строки расценок должен быть текст.');
   const cfg = {
     brand:{name:String(d.brand.name).trim(), sub:String(d.brand.sub).trim() || DEF_CFG.brand.sub},
-    econ:{m2p:Math.max(1, n0(d.econ.m2p)), p2m:Math.max(1, n0(d.econ.p2m)), defReward:Math.max(1, n0(d.econ.defReward)), repMax:Math.max(1, n0(d.econ.repMax)), repStep:Math.max(1, n0(d.econ.repStep))},
+    econ:{m2p:Math.max(1, n0(d.econ.m2p)), p2m:Math.max(1, n0(d.econ.p2m)), defReward:Math.max(1, n0(d.econ.defReward)), repMax:Math.max(1, n0(d.econ.repMax)), repStep:Math.max(1, n0(d.econ.repStep)), loanMax:Math.min(50000, Math.max(1, n0(d.econ.loanMax))), cur:String(d.econ.cur || '').trim() || 'руб.'},
     ranks:d.ranks.map(r => String(r).trim()),
     packs:d.packs.map((p, k) => ({lvl:k + 1, name:String(p.name).trim(), cost:n0(p.cost), lines:p.lines.map(x => String(x).trim()).filter(Boolean)})),
     items:d.items.map(i => ({id:String(i.id), n:String(i.n).trim(), p:n0(i.p), req:Math.min(4, Math.max(1, n0(i.req) || 1)), pack:Math.min(4, n0(i.pack)), ic:ICONS[i.ic] ? i.ic : 'det', note:String(i.note || '').trim(), custom:!!i.custom})),
@@ -1042,12 +1115,19 @@ function camoUrl(name){
   }
   return camoCache[name] = `url(${c.toDataURL('image/png')})`;
 }
-let skin = '';
+let skin = '', wallName = '';
+function paintBg(){
+  const w = wallName === 'q';
+  $('bg').classList.toggle('wall', w);
+  $('bg').style.backgroundImage = w ? 'url(wallpapers/q.png)' : camoUrl(skin || 'blue');
+  $('wall-0').classList.toggle('is-on', !w); $('wall-q').classList.toggle('is-on', w);
+}
+function setWall(name){ wallName = name === 'q' ? 'q' : ''; paintBg(); }
 function setSkin(name){
   if (!SKINS[name]) name = 'blue';
   skin = name;
   if (name === 'green') document.documentElement.setAttribute('data-skin','green'); else document.documentElement.removeAttribute('data-skin');
-  $('bg').style.backgroundImage = camoUrl(name);
+  paintBg();
   ['blue','green','io'].forEach(k => $('skin-'+k).classList.toggle('is-on', name === k));
 }
 setSkin('blue');
@@ -1096,6 +1176,7 @@ $('auth-form').addEventListener('submit', async e => {
 function showAuth(){ $('boot').hidden = true; $('app').hidden = true; $('auth').hidden = false; setAuthMode('login'); }
 let auditRows = [];
 let order = null, unwatchOrder = null, ordEditing = false, ordDraft = null;
+let treasury = null, unwatchTr = null, myDebt = 0, debts = new Map();
 
 async function startSession(id, fresh){
   if (starting || (cur && uid === id)) return;
@@ -1109,6 +1190,8 @@ async function startSession(id, fresh){
     leaderFlag = await Backend.leaderRole(id).catch(() => ''); memberFlag = await Backend.isMember(id).catch(() => false);
     if (unwatch) unwatch(); unwatch = Backend.watchProfile(id, onRemote);
     if (unwatchOrder) unwatchOrder(); order = null; unwatchOrder = Backend.watchOrder(o => { order = o; if (!ordEditing) renderOrder(); });
+    if (unwatchTr) unwatchTr(); treasury = null; unwatchTr = Backend.watchTreasury(t => { treasury = t; renderLoan(); });
+    myDebt = ((await Backend.getLoan(id).catch(() => null)) || {}).debt || 0;
     $('a-pass').value = $('a-pass2').value = '';
     enterApp(fresh);
   } catch(e){
@@ -1119,10 +1202,10 @@ async function startSession(id, fresh){
 }
 function onRemote(data){
   if (!cur || deleting || saveTimer) return;
-  cur = normalize(Object.assign({}, cur, data)); if (cur.theme !== skin) setSkin(cur.theme); renderAll(); refreshOutfit();
+  cur = normalize(Object.assign({}, cur, data)); if (cur.theme !== skin) setSkin(cur.theme); if ((cur.wall || '') !== wallName) setWall(cur.wall); renderAll(); refreshOutfit();
 }
 function endSession(){
-  cur = null; uid = null; allUsers = []; leaderFlag = ''; memberFlag = false; leaderRoles = new Map(); memberIds = new Set(); selUser = ''; auditRows = []; if (unwatch) unwatch(); unwatch = null; if (unwatchOrder) unwatchOrder(); unwatchOrder = null; order = null; ordEditing = false;
+  cur = null; uid = null; allUsers = []; leaderFlag = ''; memberFlag = false; leaderRoles = new Map(); memberIds = new Set(); selUser = ''; auditRows = []; if (unwatch) unwatch(); unwatch = null; if (unwatchOrder) unwatchOrder(); unwatchOrder = null; if (unwatchTr) unwatchTr(); unwatchTr = null; treasury = null; myDebt = 0; debts = new Map(); wallName = ''; order = null; ordEditing = false;
   clothCache.shirt = clothCache.pants = '';
   audio.pause(); curTrack = ''; document.body.classList.remove('playing');
   setSkin('blue'); showAuth();
@@ -1197,6 +1280,9 @@ function renderAudit(){
     const A = `<b>${esc(r.actorNick)}</b>`, T = `<b>${esc(r.targetNick)}</b>`, d = r.delta > 0 ? '+' + r.delta : r.delta, c = CUR_NAME[r.cur] || '';
     if (r.kind === 'adjust') return `${A} ${r.delta > 0 ? 'выдал' : 'забрал у'} ${T}: ${d} ${c}`;
     if (r.kind === 'code') return `${T} получил по коду от ${A}: ${d} ${c}`;
+    if (r.kind === 'loan') return `${T} взял кредит: ${money(r.delta)} (${esc(r.note)})`;
+    if (r.kind === 'debt') return `${A} списал долг у ${T}: ${money(-r.delta)} (${esc(r.note)})`;
+    if (r.kind === 'treasury') return `${A} изменил казну: ${esc(r.note)}`;
     if (r.kind === 'config') return `${A}: ${esc(r.note)}`;
     if (r.kind === 'order') return `${A} изменил главный приказ: «${esc(r.note)}»`;
     if (r.kind === 'item') return `${A} забрал у ${T} предмет: ${esc(r.note)}`;
@@ -1208,7 +1294,7 @@ function renderAudit(){
   $('audit-info').textContent = `Записей в журнале: ${rows.length}${rows.length >= 1000 ? ' (показаны последние 1000)' : ''}. «Получил» и «выдал» считаются по ним.`;
 }
 async function loadAccounts(){
-  try { allUsers = await Backend.listProfiles(); try { leaderRoles = new Map((await Backend.listLeaders()).map(l => [l.id, l.role])); } catch(_){} try { memberIds = new Set(await Backend.listMembers()); } catch(_){} renderSettings(); }
+  try { allUsers = await Backend.listProfiles(); try { leaderRoles = new Map((await Backend.listLeaders()).map(l => [l.id, l.role])); } catch(_){} try { memberIds = new Set(await Backend.listMembers()); } catch(_){} if (isLeader(me())) { try { debts = new Map((await Backend.listLoans()).filter(l => l.debt > 0).map(l => [l.id, l.debt])); } catch(_){} } renderSettings(); }
   catch(e){ toast('Не удалось загрузить список аккаунтов: ' + authError(e), 'bad'); }
 }
 
@@ -1217,7 +1303,7 @@ function enterApp(fresh){
   $('boot').hidden = true; $('auth').hidden = true; $('app').hidden = false;
   const u = me();
   $('who').textContent = u.nick;
-  setSkin(u.theme || 'blue'); applyType();
+  setSkin(u.theme || 'blue'); setWall(u.wall); applyType();
   go('menu');
   renderAll();
   refreshOutfit();
@@ -1239,6 +1325,7 @@ function go(page){
   document.querySelectorAll('nav.side .plate').forEach(b => b.classList.toggle('is-active', b.dataset.page === page));
   ['menu','shop','rates','order','builder','settings'].forEach(p => { $('p-'+p).hidden = p !== page; });
   closeHelp();
+  if (page === 'shop' && uid && !isVol(me())) Backend.getLoan(uid).then(l => { myDebt = (l || {}).debt || 0; renderLoan(); }).catch(() => {});
   if (page === 'order') renderOrder();
   if (page === 'builder') openBuilder();
   if (page === 'menu') requestAnimationFrame(fitAvatar);
@@ -1261,7 +1348,7 @@ function renderAll(){
   const role = isOwner(u) ? 'Лидер' : leaderFlag === 'deputy' ? 'Заместитель лидера' : leaderFlag === 'io' ? 'Лидер ИО' : memberFlag ? 'Член ИО' : '';
   $('acc-role').hidden = !role; $('acc-role-v').textContent = role;
   
-  if (!$('p-shop').hidden) renderShop();
+  if (!$('p-shop').hidden) { renderShop(); renderLoan(); }
   if (!$('p-rates').hidden) renderRates();
   if (!$('p-settings').hidden) renderSettings();
 }
@@ -1334,6 +1421,65 @@ async function clearOrder(){
   if (!isOwner(me())) return;
   try { await Backend.clearOrder(); order = null; ordEditing = false; ordDraft = null; renderOrder(); toast('Приказ снят.', 'good'); await logAudit({kind:'order', note:'приказ снят'}); }
   catch(e){ toast('Не удалось снять приказ: ' + authError(e), 'bad'); }
+}
+/* ================== КАЗНА И КРЕДИТЫ ================== */
+const money = n => (n || 0).toLocaleString('ru-RU') + ' ' + CONFIG.CURRENCY;
+function renderLoan(){
+  const u = me(); if (!u || $('p-shop').hidden) return;
+  $('tr-amount').textContent = money(treasury ? treasury.amount : 0);
+  $('tr-meta').textContent = treasury && treasury.updatedAt ? `Обновлено: ${new Date(treasury.updatedAt).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${treasury.updatedBy ? ', ' + treasury.updatedBy : ''}` : 'Сумма ещё не указана.';
+  $('tr-edit').hidden = !isLeader(u);
+  const max = CONFIG.LOAN_MAX, left = Math.max(0, max - myDebt);
+  $('loan-debt').textContent = `${myDebt.toLocaleString('ru-RU')} / ${max.toLocaleString('ru-RU')} ${CONFIG.CURRENCY}`;
+  $('loan-debt').classList.toggle('owes', myDebt > 0);
+  $('loan-n').max = left; $('loan-n').disabled = $('loan-btn').disabled = left <= 0;
+  $('loan-lbl').textContent = left > 0 ? `Сумма кредита (можно ещё ${left.toLocaleString('ru-RU')})` : 'Лимит кредита исчерпан';
+  $('loan-note').textContent = `Максимум долга: ${money(max)} Деньги вы получаете и возвращаете в игре: лидер или заместитель принимает возврат и списывает долг на сайте.`;
+}
+async function setTreasuryTo(mode){
+  const u = me(); if (!isLeader(u)) return;
+  const n = Math.floor(+$('tr-in').value);
+  if (!(n >= 0) || !Number.isFinite(n)) return toast('Введите сумму.', 'bad');
+  if (mode !== 'set' && n < 1) return toast('Введите сумму больше нуля.', 'bad');
+  const before = treasury ? treasury.amount || 0 : 0;
+  try {
+    let after;
+    if (mode === 'set'){ after = Math.min(n, 1e9); await Backend.setTreasury({amount:after, updatedAt:Date.now(), updatedBy:u.nick}); }
+    else after = await Backend.adjustTreasury(mode === 'add' ? n : -n, u.nick);
+    treasury = {amount:after, updatedAt:Date.now(), updatedBy:u.nick}; renderLoan(); toast('Казна: ' + money(after), 'good');
+    if (after !== before) await logAudit({kind:'treasury', delta:after - before, note:`${before} → ${after}`});
+  } catch(e){ toast('Не удалось изменить казну: ' + authError(e), 'bad'); }
+}
+let borrowing = false;
+async function takeLoan(){
+  const u = me(); if (!u || isVol(u) || borrowing) return;
+  const n = Math.floor(+$('loan-n').value), max = CONFIG.LOAN_MAX;
+  if (!(n > 0)) return toast('Введите сумму кредита.', 'bad');
+  borrowing = true;
+  try {
+    const have = ((await Backend.getLoan(uid)) || {}).debt || 0; myDebt = have;
+    if (have + n > max) { renderLoan(); return toast(`Лимит: долг не может быть больше ${max.toLocaleString('ru-RU')}. Вы можете взять ещё ${Math.max(0, max - have).toLocaleString('ru-RU')}.`, 'bad'); }
+    myDebt = await Backend.borrow(uid, u.nick, n, max);
+    $('loan-n').value = ''; renderLoan(); toast(`Кредит оформлен: ${money(n)}. Ваш долг: ${money(myDebt)}`, 'good');
+    try { await Backend.addAudit({at:Date.now(), actorId:uid, actorNick:u.nick, targetId:uid, targetNick:u.nick, kind:'loan', cur:'', delta:n, note:'долг ' + myDebt}); } catch(_){}
+  } catch(e){ toast(e && e.message === 'limit' ? 'Лимит кредита превышен.' : 'Не удалось взять кредит: ' + authError(e), 'bad'); }
+  finally { borrowing = false; }
+}
+async function repayDebt(all){
+  if (!isLeader(cur) || !selUser) return;
+  const x = allUsers.find(u => u.id === selUser); if (!x) return;
+  try {
+    const d = ((await Backend.getLoan(x.id)) || {}).debt || 0;
+    if (!d) { debts.delete(x.id); renderSettings(); return toast('У игрока нет долга.', 'bad'); }
+    const n = all ? d : Math.min(d, Math.floor(+$('adj-debt-n').value));
+    if (!(n > 0)) return toast('Введите сумму, которую нужно списать.', 'bad');
+    await Backend.setDebt(x.id, d - n); d - n ? debts.set(x.id, d - n) : debts.delete(x.id);
+    let inTr = false;
+    if ($('adj-debt-tr').checked){ const v = await Backend.adjustTreasury(n, cur.nick); treasury = {amount:v, updatedAt:Date.now(), updatedBy:cur.nick}; inTr = true; }
+    $('adj-debt-n').value = ''; renderSettings(); renderLoan();
+    toast(`${x.nick}: списано ${money(n)}, остаток долга ${money(d - n)}`, 'good');
+    await logAudit({targetId:x.id, targetNick:x.nick, kind:'debt', delta:-n, note:inTr ? 'в казну' : 'без казны'}); loadAudit();
+  } catch(e){ toast('Не удалось списать долг: ' + authError(e), 'bad'); }
 }
 function renderRates(){
   const u = me(), n = u.reputation || 0, max = CONFIG.REP_MAX;
@@ -1514,7 +1660,7 @@ function renderSettings(){
   $('now-sub').textContent = !t ? 'Выберите файл ниже' : m.off ? 'Музыка выключена' : 'Играет по кругу';
   $('acc-box').hidden = !canGive(u); $('audit-box').hidden = !isLeader(u);
   if (canGive(u)) $('acc-rows').innerHTML = allUsers.slice().sort((a,b)=>(b.level||0)-(a.level||0)||String(a.nick).localeCompare(String(b.nick))).map(x =>
-    `<tr class="pick ${x.id===selUser?'sel':''}" data-act="acc-pick" data-id="${esc(x.id||'')}"><td class="n">${esc(x.nick)}${roleTag(x.id) ? ` <span class="tag ok">${roleTag(x.id)}</span>` : ''}</td><td>${isVol(x) ? 'Волонтёр' : RANKS[x.level||0]}</td><td>${isVol(x) ? '—' : x.points||0}</td><td>${isVol(x) ? '—' : x.merits||0}</td><td>${isVol(x) ? (x.reputation||0) : '—'}</td></tr>`).join('');
+    `<tr class="pick ${x.id===selUser?'sel':''}" data-act="acc-pick" data-id="${esc(x.id||'')}"><td class="n">${esc(x.nick)}${roleTag(x.id) ? ` <span class="tag ok">${roleTag(x.id)}</span>` : ''}</td><td>${isVol(x) ? 'Волонтёр' : RANKS[x.level||0]}</td><td>${isVol(x) ? '—' : x.points||0}</td><td>${isVol(x) ? '—' : x.merits||0}</td><td>${isVol(x) ? (x.reputation||0) : '—'}</td><td>${debts.get(x.id) ? `<span class="neg">${debts.get(x.id).toLocaleString('ru-RU')}</span>` : '—'}</td></tr>`).join('');
   const sel = allUsers.find(x => x.id === selUser);
   $('adj').hidden = !(canGive(u) && sel);
   if (sel) {
@@ -1525,6 +1671,8 @@ function renderSettings(){
     const items = (sel.extra || []).filter(id => ITEM[id]);
     $('adj-items').innerHTML = items.length ? items.map(id => `<button class="chip" type="button" data-act="rm-item" data-id="${id}" title="Забрать предмет">${esc(ITEM[id].n)} ✕</button>`).join('') : '<em>нет</em>';
     const selOwner = CONFIG.LEADERS.some(n => n.toLowerCase() === String(sel.nick).toLowerCase()), lr = leaderRoles.get(sel.id);
+    const dv = debts.get(sel.id) || 0;
+    $('adj-debt-wrap').hidden = !full || isVol(sel) || !dv; $('adj-debt-v').textContent = money(dv);
     $('adj-lead-wrap').hidden = selOwner;
     $('adj-lead').hidden = !owner; $('adj-iolead').hidden = !owner;
     $('adj-lead').textContent = lr === 'deputy' ? 'Снять заместителя' : 'Назначить заместителем';
@@ -1539,6 +1687,7 @@ function renderSettings(){
 }
 $('mus-off').addEventListener('change', e => { const u = me(); u.music.off = e.target.checked; save(); applyMusic(); });
 $('mus-vol').addEventListener('input', e => { const u = me(); u.music.vol = e.target.value/100; audio.volume = u.music.vol; save(); renderSettings(); });
+function pickWall(name){ const u = me(); u.wall = name; setWall(name); save(); }
 function pickSkin(name){ const u = me(); u.theme = name; setSkin(name); save(); renderAll(); }
 function pickTrack(id){ const u = me(); const m = u.music; if (m.track === id) { m.track = ''; } else { m.track = id; m.off = false; } save(); applyMusic(); }
 
@@ -1685,6 +1834,7 @@ async function uploadCloth(kind, file){
 
 async function deleteAccount(){
   const err = $('del-err'); if (!cur || deleting) return;
+  try { const l = await Backend.getLoan(uid); if (l && l.debt > 0) { err.textContent = `Нельзя удалить аккаунт с долгом (${money(l.debt)}). Сначала погасите его через лидера или заместителя.`; return; } } catch(_){}
   const id = uid; deleting = true; clearTimeout(saveTimer); saveTimer = null;
   if (unwatch) unwatch(); unwatch = null;
   try {
@@ -1735,6 +1885,13 @@ document.addEventListener('click', e => {
   else if (a === 'adj') adjust(b.dataset.k, +b.dataset.s);
   else if (a === 'adj-rep25') adjust('reputation', 1, CONFIG.REP_STEP);
   else if (a === 'skin') pickSkin(b.dataset.skin);
+  else if (a === 'wall') pickWall(b.dataset.wall);
+  else if (a === 'tr-set') setTreasuryTo('set');
+  else if (a === 'tr-add') setTreasuryTo('add');
+  else if (a === 'tr-sub') setTreasuryTo('sub');
+  else if (a === 'loan') takeLoan();
+  else if (a === 'debt-pay') repayDebt(false);
+  else if (a === 'debt-all') repayDebt(true);
   else if (a === 'audit-refresh') loadAudit();
   else if (a === 'rm-item') removeItem(b.dataset.id);
   else if (a === 'role') toggleRole(b.dataset.role);
