@@ -392,6 +392,45 @@ select{appearance:auto}
 .debt-line.owes{color:var(--bad)}
 #bg.wall{background-size:contain;background-repeat:no-repeat;background-position:center;animation:none;opacity:.85;filter:none}
 @media (max-width:1100px){.col3{grid-column:1/-1}}
+/* --- Крафт --- */
+#p-craft{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px}
+.comp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.comp-row>div{padding:10px 12px;border:1px solid var(--line);background:rgba(var(--deep-rgb),.5);display:grid;gap:2px}
+.comp-row small{color:var(--muted);font-size:12.5px}
+.comp-row b{font-family:var(--f-display);font-size:34px;letter-spacing:.04em;color:#fff;font-variant-numeric:tabular-nums;font-weight:500}
+.comp-row .adv b{color:var(--merit)}
+.rcp{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;background:rgba(var(--deep-rgb),.45);border:1px solid rgba(var(--ice-rgb),.12)}
+.rcp .ic{width:44px;height:44px;display:grid;place-items:center;background:rgba(var(--steel-rgb),.18);border:1px solid var(--line);color:var(--ice)}
+.rcp .ic svg{width:28px;height:28px}
+.rcp h3{margin:0;font-size:17px;font-weight:500}
+.rcp .meta{font-size:13px;color:var(--muted);margin-top:2px}
+.rcp .meta s{opacity:.6;margin-right:4px}
+.rcp .meta b{color:var(--soft);font-weight:500}
+.rcp .buy{display:grid;gap:5px;justify-items:end}
+.craftlog{display:grid;gap:3px;font-size:13px;color:var(--soft)}
+.craftlog div{padding:3px 0;border-bottom:1px dashed rgba(var(--ice-rgb),.12)}
+.craftlog time{color:var(--muted);margin-right:8px}
+.rules-txt{font-size:13.5px;line-height:1.5;color:var(--soft);display:grid;gap:8px}
+.rules-txt p{margin:0}
+.loot-map{width:100%;display:block;border:1px solid var(--line)}
+.brow.recipes{grid-template-columns:minmax(150px,1.5fr) 80px 80px 130px 150px 90px auto auto}
+@media (max-width:1100px){.brow.recipes{grid-template-columns:1fr 1fr}.brow.recipes .field:first-child{grid-column:1/-1}}
+/* мини-игра */
+#mg{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(var(--deep-rgb),.84);backdrop-filter:blur(3px)}
+.mg-box{width:min(580px,100%);padding:24px 24px 22px;border:1px solid var(--line);background:var(--panel-solid);display:grid;gap:16px;text-align:center;box-shadow:0 0 60px rgba(0,0,0,.6)}
+.mg-box h2{margin:0;font-size:28px}
+.mg-gear{width:54px;height:54px;margin:0 auto;color:var(--ice);animation:mgspin 3s linear infinite}
+.mg-box.done .mg-gear{animation:none}
+@keyframes mgspin{to{transform:rotate(360deg)}}
+.mg-bar{position:relative;height:60px;border:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 9.9%,rgba(var(--ice-rgb),.18) 9.9% 10%),linear-gradient(90deg,rgba(var(--steel-rgb),.1),rgba(var(--steel-rgb),.28));cursor:pointer;touch-action:manipulation;user-select:none}
+.mg-zone{position:absolute;top:0;bottom:0;background:rgba(47,212,122,.3);border-left:2px solid var(--ok);border-right:2px solid var(--ok);box-shadow:0 0 18px rgba(47,212,122,.45)}
+.mg-marker{position:absolute;top:-6px;bottom:-6px;left:0;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 14px #fff,0 0 4px #fff}
+.mg-box.hit .mg-bar{border-color:var(--ok);box-shadow:0 0 28px rgba(47,212,122,.55)}
+.mg-box.miss .mg-bar{border-color:var(--bad);animation:mgshake .35s}
+@keyframes mgshake{20%{transform:translateX(-6px)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.mg-res{min-height:30px;font-family:var(--f-display);font-size:22px;letter-spacing:.06em}
+.mg-box.hit .mg-res{color:var(--ok)}.mg-box.miss .mg-res{color:var(--mist)}
+@media (prefers-reduced-motion:reduce){.mg-gear{animation:none}}
 #toasts{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:50;display:grid;gap:8px;justify-items:end;pointer-events:none}
 .toast{padding:12px 18px;background:rgba(var(--ink-rgb),.97);border:1px solid var(--ice);box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:min(420px,90vw);animation:rise .3s ease both}
 .toast.bad{border-color:var(--bad)}.toast.good{border-color:var(--ok)}
@@ -399,6 +438,8 @@ select{appearance:auto}
 /* ---------- адаптив ---------- */
 @media (max-width:1100px){
   #p-shop{grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;align-content:start}
+  #p-craft{grid-template-columns:1fr;overflow:auto;align-content:start}
+  #p-craft .card{max-height:none}
   #p-shop .card.code{grid-column:1/-1}
   #p-shop .card{max-height:70vh}
 }
@@ -495,6 +536,7 @@ select{appearance:auto}
     <button class="plate is-active" type="button" data-act="nav" data-page="menu">Меню</button>
     <button class="plate" type="button" data-act="nav" data-page="shop" data-for="player">Магазин</button>
     <button class="plate" type="button" data-act="nav" data-page="rates" data-for="volunteer" hidden>Расценки</button>
+    <button class="plate" type="button" data-act="nav" data-page="craft" data-for="player">Крафт</button>
     <button class="plate" type="button" data-act="nav" data-page="order">Главный приказ</button>
     <button class="plate" type="button" data-act="nav" data-page="builder" id="nav-builder" hidden>Конструктор</button>
     <button class="plate" type="button" data-act="nav" data-page="settings">Настройки</button>
@@ -598,6 +640,46 @@ select{appearance:auto}
         </div>
       </article>
       </div>
+    </section>
+
+    <!-- Крафт -->
+    <section class="page" id="p-craft" hidden>
+      <article class="box card">
+        <header><h2>Компоненты</h2><p>Добыча и сдача на склад</p></header>
+        <div class="scroll">
+          <div class="sect">
+            <div class="comp-row"><div><small>Стандартные</small><b id="c-std">0</b></div><div class="adv"><small>Продвинутые</small><b id="c-adv">0</b></div></div>
+            <small id="c-role"></small>
+          </div>
+          <div class="sect">
+            <h3>Сдать на склад</h3>
+            <button class="btn" type="button" data-act="sell" data-t="std" id="sell-std">Сдать</button>
+            <button class="btn" type="button" data-act="sell" data-t="adv" id="sell-adv">Сдать</button>
+            <small>Сдавать можно только пачками.</small>
+          </div>
+          <div class="sect">
+            <h3>Как добывать</h3>
+            <div class="rules-txt">
+              <p>Компоненты можно искать только в шкафах, ящиках и других хранилищах. Найти их на дороге или в земле нельзя, а подобранную на карте вещь сдать нельзя. Результат определяет бросок D20.</p>
+              <p><b>Стандартные</b> есть почти везде. Бросок на тип: 0–15 стандартный. Бросок на количество: 0–5 ничего, 5–10 один, 10–15 два, 15–20 три.</p>
+              <p><b>Продвинутые</b> лежат в опасных и труднодоступных местах (спецобъекты). Бросок на тип: 15–20 продвинутый. Количество: 0–10 ничего, 10–15 один, 15–20 два.</p>
+              <p>Лимит добычи: <b>9 стандартных и 6 продвинутых</b>. Найденное выдаёт и записывает лидер или заместитель.</p>
+            </div>
+          </div>
+          <div class="sect">
+            <h3>Карта мест добычи</h3>
+            <img class="loot-map" src="img/loot-map.png" alt="Карта: примерные места, где можно найти компоненты" loading="lazy">
+            <small>Показаны только примерные места.</small>
+          </div>
+        </div>
+      </article>
+      <article class="box card">
+        <header><h2>Крафт</h2><p id="craft-sub"></p></header>
+        <div class="scroll">
+          <div id="craft-list" style="display:grid;gap:10px"></div>
+          <div class="sect"><h3>Изготовлено вами</h3><div class="craftlog" id="craft-log"></div></div>
+        </div>
+      </article>
     </section>
 
     <!-- Главный приказ -->
@@ -704,6 +786,12 @@ select{appearance:auto}
             <button class="btn btn-sm" data-full type="button" data-act="adj" data-k="merits" data-s="1">+ заслуги</button>
             <button class="btn btn-sm btn-danger" data-full type="button" data-act="adj" data-k="merits" data-s="-1">− заслуги</button>
             </span>
+            <span id="adj-comp" class="adj-row" style="gap:8px" hidden>
+            <button class="btn btn-sm" type="button" data-act="adj" data-k="compStd" data-s="1">+ станд. компоненты</button>
+            <button class="btn btn-sm btn-danger" type="button" data-act="adj" data-k="compStd" data-s="-1">− станд.</button>
+            <button class="btn btn-sm" type="button" data-act="adj" data-k="compAdv" data-s="1">+ прод. компоненты</button>
+            <button class="btn btn-sm btn-danger" type="button" data-act="adj" data-k="compAdv" data-s="-1">− прод.</button>
+            </span>
             <span id="adj-vol" class="adj-row" style="gap:8px" hidden>
             <button class="btn btn-sm" type="button" data-act="adj-rep25">+<span data-v="step">25</span> репутации</button>
             <button class="btn btn-sm" type="button" data-act="adj" data-k="reputation" data-s="1">+ репутация</button>
@@ -724,9 +812,10 @@ select{appearance:auto}
             <button class="btn btn-sm" type="button" data-act="role" data-role="deputy" id="adj-lead">Назначить заместителем</button>
             <button class="btn btn-sm" type="button" data-act="role" data-role="io" id="adj-iolead">Назначить лидером ИО</button>
             <button class="btn btn-sm" type="button" data-act="role" data-role="member" id="adj-member">Назначить членом ИО</button>
+            <button class="btn btn-sm" type="button" data-act="role" data-role="tech" id="adj-tech">Назначить техником</button>
           </div>
         </div>
-        <div class="acc-wrap"><table class="acc-table"><thead><tr><th>Ник</th><th>Ранг</th><th>Очки</th><th>Заслуги</th><th>Репутация</th><th>Долг</th></tr></thead><tbody id="acc-rows"></tbody></table></div>
+        <div class="acc-wrap"><table class="acc-table"><thead><tr><th>Ник</th><th>Ранг</th><th>Очки</th><th>Заслуги</th><th>Репутация</th><th>Долг</th><th>Комп.</th></tr></thead><tbody id="acc-rows"></tbody></table></div>
         <small style="color:var(--muted)">Нажмите на игрока в списке: лидер ИО может выдавать только очки и назначать членов ИО. Лидер и заместители могут выдать или забрать очки и заслуги, забрать купленный предмет и (лидеру) назначить заместителя. Репутация — только у волонтёров.</small>
     </div>
       <div class="box wide" id="audit-box" hidden>
@@ -739,6 +828,16 @@ select{appearance:auto}
     </section>
   </main>
 </div>
+<div id="mg" hidden role="dialog" aria-label="Мини-игра">
+  <div class="mg-box" id="mg-box">
+    <svg class="mg-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg>
+    <h2>Мастерская работа</h2>
+    <div style="color:var(--mist)" id="mg-hint">Приготовьтесь…</div>
+    <div class="mg-bar" id="mg-bar"><div class="mg-zone" id="mg-zone"></div><div class="mg-marker" id="mg-marker"></div></div>
+    <div class="mg-res" id="mg-res"></div>
+    <button class="btn" type="button" id="mg-stop" disabled>Стоп</button>
+  </div>
+</div>
 <div id="toasts" aria-live="polite"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -749,6 +848,12 @@ select{appearance:auto}
 const CONFIG = {
   // Ники Roblox, у которых открыта панель лидера (генерация кодов). Регистр не важен.
   LEADERS: ['boss_vertoletus'],
+  PACK_SIZE: 5,          // компоненты сдаются пачками
+  SELL_STD: 10,          // очков за пачку стандартных
+  SELL_ADV: 20,          // очков за пачку продвинутых
+  TECH_DIV: 2,           // во сколько раз дешевле крафт у техника
+  MG_CHANCE: 30,         // % шанса мини-игры при крафте
+  MG_REFUND: 50,         // % потраченных компонентов, возвращаемых за успех
   LOAN_MAX: 50000,       // максимум долга на игрока (в правилах Firebase тоже 50000)
   CURRENCY: 'руб.',      // подпись денег
   REP_MAX: 2000,         // максимум репутации волонтёра
@@ -800,6 +905,16 @@ let ITEMS = [
   {id:'exo',   n:'Прото экзоскелет', p:300, req:4, ic:'exo', note:'Нужны скриншоты получения и геймпасс экзоскелетов'}
 ];
 let ITEM = Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+let RECIPES = [
+  {id:'adv',     n:'Продвинутый компонент',            std:6,  adv:0, rank:0, item:'',    kind:'adv', ic:'sens'},
+  {id:'pistol',  n:'Пистолет',                         std:12, adv:0, rank:0, item:'',    kind:'item', ic:'gun'},
+  {id:'shotgun', n:'Дробовик',                         std:20, adv:0, rank:0, item:'',    kind:'item', ic:'gun'},
+  {id:'smg',     n:'Пистолет-пулемёт',                 std:10, adv:0, rank:0, item:'smg', kind:'item', ic:'gun'},
+  {id:'asr',     n:'Штурмовая винтовка',               std:30, adv:2, rank:0, item:'asr', kind:'item', ic:'rifle'},
+  {id:'suit2',   n:'Костюм ранга «Опытный»',           std:30, adv:2, rank:2, item:'',    kind:'item', ic:'suit'},
+  {id:'suit3',   n:'Костюм ранга «Ветеран»',           std:40, adv:2, rank:3, item:'',    kind:'item', ic:'suit'},
+  {id:'suit4',   n:'Костюм ранга «Мастер»',            std:60, adv:4, rank:4, item:'',    kind:'item', ic:'suit'}
+];
 const ICONS = {
   gun:'<path d="M3 11h11l2-2h5v4h-4l-1 3h-4l-1-3H8l-1 5H4z"/>',
   rifle:'<path d="M2 12h12l2-2h6v3h-5l-1 2h-3l-1-2H9l-1 5H5l1-5H2z"/><path d="M6 9h6"/>',
@@ -832,12 +947,14 @@ const isOwner = u => !!u && CONFIG.LEADERS.some(n => n.toLowerCase() === u.nick.
 const isLeader = u => !!u && (isOwner(u) || (u === cur && leaderFlag === 'deputy'));   /* полные права */
 const isIoLead = u => !!u && u === cur && leaderFlag === 'io' && !isOwner(u);        /* лидер ИО: только очки и коды */
 const canGive = u => isLeader(u) || isIoLead(u);
-const roleTag = id => { const x = allUsers.find(a => a.id === id); if (x && CONFIG.LEADERS.some(n => n.toLowerCase() === String(x.nick).toLowerCase())) return 'лидер';
-  const r = leaderRoles.get(id); return r === 'io' ? 'лидер ИО' : r === 'deputy' ? 'заместитель' : memberIds.has(id) ? 'член ИО' : ''; };
+const roleTags = id => { const t = []; const x = allUsers.find(a => a.id === id);
+  if (x && CONFIG.LEADERS.some(n => n.toLowerCase() === String(x.nick).toLowerCase())) t.push('лидер');
+  else { const r = leaderRoles.get(id); if (r === 'io') t.push('лидер ИО'); else if (r === 'deputy') t.push('заместитель'); }
+  if (memberIds.has(id)) t.push('член ИО'); if (techIds.has(id)) t.push('техник'); return t; };
 const rnd = n => { const a = new Uint32Array(1); (window.crypto||{getRandomValues:x=>{x[0]=Math.random()*4294967296}}).getRandomValues(a); return a[0] % n; };
 const emailOf = nick => nick.toLowerCase() + '@' + CONFIG.EMAIL_DOMAIN;
 
-const defaultProfile = (nick, type) => ({ nick, nickLower:nick.toLowerCase(), type:type||'player', reputation:0, wall:'', theme:type==='volunteer'?'green':'blue', merits:0, points:0, level:0,
+const defaultProfile = (nick, type) => ({ nick, nickLower:nick.toLowerCase(), type:type||'player', reputation:0, wall:'', compStd:0, compAdv:0, crafts:[], theme:type==='volunteer'?'green':'blue', merits:0, points:0, level:0,
   extra:[], returned:[], used:[], made:[], music:{track:'', off:false, vol:.5}, createdAt:Date.now() });
 function normalize(p){
   const d = defaultProfile(p.nick || '?');
@@ -858,6 +975,9 @@ const FirebaseBackend = {
     const ref = this.fs.collection('users').doc(id), max = kind === 'reputation' ? CONFIG.REP_MAX : Infinity;
     return this.fs.runTransaction(async t => { const sn = await t.get(ref); const v = Math.min(max, Math.max(0, ((sn.data() || {})[kind] || 0) + delta)); t.update(ref, {[kind]: v}); return v; });
   },
+  async isTech(id){ return (await this.fs.collection('techs').doc(id).get()).exists; },
+  async listTechs(){ return (await this.fs.collection('techs').get()).docs.map(d => d.id); },
+  setTech(id, nick, on){ const r = this.fs.collection('techs').doc(id); return on ? r.set({nick, at:Date.now()}) : r.delete(); },
   watchTreasury(cb){ return this.fs.collection('treasury').doc('main').onSnapshot(s => cb(s.exists ? s.data() : null), () => {}); },
   setTreasury(d){ return this.fs.collection('treasury').doc('main').set(d); },
   adjustTreasury(delta, nick){
@@ -947,11 +1067,12 @@ let brand = {name:'Чистое Небо', sub:'Портал фракции'};
 function snapshotCfg(){
   return {
     brand:{name:brand.name, sub:brand.sub},
-    econ:{m2p:CONFIG.MERIT_TO_POINTS, p2m:CONFIG.POINTS_PER_MERIT, defReward:CONFIG.DEFAULT_REWARD, repMax:CONFIG.REP_MAX, repStep:CONFIG.REP_STEP, loanMax:CONFIG.LOAN_MAX, cur:CONFIG.CURRENCY},
+    econ:{m2p:CONFIG.MERIT_TO_POINTS, p2m:CONFIG.POINTS_PER_MERIT, defReward:CONFIG.DEFAULT_REWARD, repMax:CONFIG.REP_MAX, repStep:CONFIG.REP_STEP, loanMax:CONFIG.LOAN_MAX, cur:CONFIG.CURRENCY, packSize:CONFIG.PACK_SIZE, sellStd:CONFIG.SELL_STD, sellAdv:CONFIG.SELL_ADV, techDiv:CONFIG.TECH_DIV, mgChance:CONFIG.MG_CHANCE, mgRefund:CONFIG.MG_REFUND},
     ranks:RANKS.slice(),
     packs:PACKS.map(p => ({lvl:p.lvl, name:p.name, cost:p.cost, lines:p.items.filter(i => !i.id).map(i => i.t)})),
     items:ITEMS.map(i => ({id:i.id, n:i.n, p:i.p || 0, req:i.req, pack:i.pack || 0, ic:i.ic, note:i.note || '', custom:!!i.custom})),
-    rates:RATES.map(r => ({r:r.r, t:r.t}))
+    rates:RATES.map(r => ({r:r.r, t:r.t})),
+    recipes:RECIPES.map(r => ({id:r.id, n:r.n, std:r.std, adv:r.adv, rank:r.rank, item:r.item || '', kind:r.kind, ic:r.ic}))
   };
 }
 const DEF_CFG = JSON.parse(JSON.stringify(snapshotCfg()));
@@ -963,6 +1084,8 @@ function applyConfig(raw){
   CONFIG.MERIT_TO_POINTS = num(e.m2p, 15, 1, 100000); CONFIG.POINTS_PER_MERIT = num(e.p2m, 25, 1, 100000);
   CONFIG.DEFAULT_REWARD = num(e.defReward, 5, 1, 999);
   CONFIG.LOAN_MAX = num(e.loanMax, 50000, 1, 50000); CONFIG.CURRENCY = txt(e.cur, 'руб.', 10);
+  CONFIG.PACK_SIZE = num(e.packSize, 5, 1, 1000); CONFIG.SELL_STD = num(e.sellStd, 10, 0, 100000); CONFIG.SELL_ADV = num(e.sellAdv, 20, 0, 100000);
+  CONFIG.TECH_DIV = num(e.techDiv, 2, 1, 100); CONFIG.MG_CHANCE = num(e.mgChance, 30, 0, 100); CONFIG.MG_REFUND = num(e.mgRefund, 50, 0, 100);
   CONFIG.REP_MAX = num(e.repMax, 2000, 1, 1000000); CONFIG.REP_STEP = num(e.repStep, 25, 1, CONFIG.REP_MAX);
   brand = {name:txt((c.brand || {}).name, DEF_CFG.brand.name, 40), sub:txt((c.brand || {}).sub, DEF_CFG.brand.sub, 60)};
   RANKS = Array.isArray(c.ranks) && c.ranks.length === 5 ? c.ranks.map((x, i) => txt(x, DEF_CFG.ranks[i], 30)) : DEF_CFG.ranks.slice();
@@ -974,6 +1097,8 @@ function applyConfig(raw){
   PACKS = packs.map((p, k) => ({lvl:k + 1, name:txt(p.name, DEF_CFG.packs[k].name, 40), cost:num(p.cost, 0, 0, 100000),
     items:[...(Array.isArray(p.lines) ? p.lines : []).map(t => String(t).trim()).filter(Boolean).map(t => ({t:t.slice(0, 160)})), ...ITEMS.filter(i => i.pack === k + 1).map(i => ({id:i.id}))]}));
   RATES = (Array.isArray(c.rates) ? c.rates : DEF_CFG.rates).filter(r => r && r.t).map(r => ({r:num(r.r, 0, 0, CONFIG.REP_MAX), t:txt(r.t, '?', 200)})).sort((a, b) => a.r - b.r);
+  RECIPES = (Array.isArray(c.recipes) ? c.recipes : DEF_CFG.recipes).filter(r => r && r.id && r.n).map(r => ({id:String(r.id), n:txt(r.n, '?', 80), std:num(r.std, 0, 0, 100000), adv:num(r.adv, 0, 0, 100000),
+    rank:num(r.rank, 0, 0, 4), item:r.item && ITEM[r.item] ? r.item : '', kind:r.kind === 'adv' ? 'adv' : 'item', ic:ICONS[r.ic] ? r.ic : 'gun'}));
   document.title = brand.name;
   document.querySelectorAll('[data-brand=name]').forEach(el => { el.textContent = brand.name; });
   document.querySelectorAll('[data-brand=sub]').forEach(el => { el.textContent = brand.sub; });
@@ -1004,6 +1129,25 @@ function renderBuilder(){
     <div class="field"><label>Репутация за одно задание</label><input type="number" min="1" data-t="n" ${iv('econ.repStep', d.econ.repStep)}></div>
     <div class="field"><label>Максимум кредита (до 50 000)</label><input type="number" min="1" max="50000" data-t="n" ${iv('econ.loanMax', d.econ.loanMax)}></div>
     <div class="field"><label>Подпись денег</label><input type="text" maxlength="10" ${iv('econ.cur', d.econ.cur)}></div></div></div>
+
+  <div class="bsec"><h3>Компоненты и крафт</h3><div class="brow grid3">
+    <div class="field"><label>Размер пачки при сдаче</label><input type="number" min="1" data-t="n" ${iv('econ.packSize', d.econ.packSize)}></div>
+    <div class="field"><label>Очков за пачку стандартных</label><input type="number" min="0" data-t="n" ${iv('econ.sellStd', d.econ.sellStd)}></div>
+    <div class="field"><label>Очков за пачку продвинутых</label><input type="number" min="0" data-t="n" ${iv('econ.sellAdv', d.econ.sellAdv)}></div>
+    <div class="field"><label>Скидка техника (цена ÷ N)</label><input type="number" min="1" data-t="n" ${iv('econ.techDiv', d.econ.techDiv)}></div>
+    <div class="field"><label>Шанс мини-игры при крафте, %</label><input type="number" min="0" max="100" data-t="n" ${iv('econ.mgChance', d.econ.mgChance)}></div>
+    <div class="field"><label>Возврат за успех в мини-игре, %</label><input type="number" min="0" max="100" data-t="n" ${iv('econ.mgRefund', d.econ.mgRefund)}></div></div>
+    ${d.recipes.map((r, i) => `<div class="brow recipes">
+      <div class="field"><label>Что изготавливается</label><input type="text" maxlength="80" ${iv('recipes.' + i + '.n', r.n)}></div>
+      <div class="field"><label>Станд.</label><input type="number" min="0" data-t="n" ${iv('recipes.' + i + '.std', r.std)}></div>
+      <div class="field"><label>Прод.</label><input type="number" min="0" data-t="n" ${iv('recipes.' + i + '.adv', r.adv)}></div>
+      <div class="field"><label>Нужен ранг</label><select data-t="n" data-p="recipes.${i}.rank"><option value="0" ${!+r.rank ? 'selected' : ''}>Без ранга</option>${rankOpts(r.rank)}</select></div>
+      <div class="field"><label>Нужна опция (предмет)</label><select data-p="recipes.${i}.item"><option value="">Не нужна</option>${d.items.map(it => `<option value="${esc(it.id)}" ${r.item === it.id ? 'selected' : ''}>${esc(it.n)}</option>`).join('')}</select></div>
+      <div class="field"><label>Иконка</label><select data-p="recipes.${i}.ic">${icOpts(r.ic)}</select></div>
+      <label class="bchk"><input type="checkbox" data-t="adv" data-p="recipes.${i}.kind" ${r.kind === 'adv' ? 'checked' : ''}>даёт 1 прод. компонент</label>
+      <button class="btn btn-sm btn-danger" type="button" data-act="b-del" data-list="recipes" data-i="${i}" aria-label="Убрать рецепт">✕</button></div>`).join('')}
+    <div><button class="btn btn-sm" type="button" data-act="b-add" data-list="recipes">Добавить рецепт</button></div>
+    <small>Игрок с ролью «техник» платит компонентов в несколько раз меньше (округление вверх).</small></div>
 
   <div class="bsec"><h3>Ранги</h3><small>Название ранга совпадает с названием формы. Всего пять уровней, как и комплектов формы.</small>
     <div class="brow grid4">${d.ranks.map((r, i) => `<div class="field"><label>${i === 0 ? 'Без пака' : 'Ранг ' + i}</label><input type="text" maxlength="30" ${iv('ranks.' + i, r)}></div>`).join('')}</div></div>
@@ -1037,7 +1181,7 @@ function renderBuilder(){
 const onBuilderInput = e => {
   const el = e.target, p = el.dataset && el.dataset.p; if (!p || !bd) return;
   let v = el.value;
-  if (el.dataset.t === 'b') v = el.checked; else if (el.dataset.t === 'n') v = v === '' ? '' : Math.floor(+v) || 0; else if (el.dataset.t === 'lines') v = v.split('\n');
+  if (el.dataset.t === 'b') v = el.checked; else if (el.dataset.t === 'adv') v = el.checked ? 'adv' : 'item'; else if (el.dataset.t === 'n') v = v === '' ? '' : Math.floor(+v) || 0; else if (el.dataset.t === 'lines') v = v.split('\n');
   setPath(bd, p, v);
 };
 $('b-form').addEventListener('input', onBuilderInput); $('b-form').addEventListener('change', onBuilderInput);
@@ -1051,14 +1195,16 @@ async function saveBuilder(){
   if (d.ranks.some(r => !String(r).trim())) return fail('У каждого ранга должно быть название.');
   if (d.packs.some(p => !String(p.name).trim())) return fail('У каждого пака должно быть название.');
   if (d.items.some(i => !String(i.n).trim())) return fail('У каждого предмета должно быть название.');
+  if (d.recipes.some(r => !String(r.n).trim())) return fail('У каждого рецепта должно быть название.');
   if (d.rates.some(r => !String(r.t).trim())) return fail('У каждой строки расценок должен быть текст.');
   const cfg = {
     brand:{name:String(d.brand.name).trim(), sub:String(d.brand.sub).trim() || DEF_CFG.brand.sub},
-    econ:{m2p:Math.max(1, n0(d.econ.m2p)), p2m:Math.max(1, n0(d.econ.p2m)), defReward:Math.max(1, n0(d.econ.defReward)), repMax:Math.max(1, n0(d.econ.repMax)), repStep:Math.max(1, n0(d.econ.repStep)), loanMax:Math.min(50000, Math.max(1, n0(d.econ.loanMax))), cur:String(d.econ.cur || '').trim() || 'руб.'},
+    econ:{packSize:Math.max(1, n0(d.econ.packSize)), sellStd:n0(d.econ.sellStd), sellAdv:n0(d.econ.sellAdv), techDiv:Math.max(1, n0(d.econ.techDiv)), mgChance:Math.min(100, n0(d.econ.mgChance)), mgRefund:Math.min(100, n0(d.econ.mgRefund)), m2p:Math.max(1, n0(d.econ.m2p)), p2m:Math.max(1, n0(d.econ.p2m)), defReward:Math.max(1, n0(d.econ.defReward)), repMax:Math.max(1, n0(d.econ.repMax)), repStep:Math.max(1, n0(d.econ.repStep)), loanMax:Math.min(50000, Math.max(1, n0(d.econ.loanMax))), cur:String(d.econ.cur || '').trim() || 'руб.'},
     ranks:d.ranks.map(r => String(r).trim()),
     packs:d.packs.map((p, k) => ({lvl:k + 1, name:String(p.name).trim(), cost:n0(p.cost), lines:p.lines.map(x => String(x).trim()).filter(Boolean)})),
     items:d.items.map(i => ({id:String(i.id), n:String(i.n).trim(), p:n0(i.p), req:Math.min(4, Math.max(1, n0(i.req) || 1)), pack:Math.min(4, n0(i.pack)), ic:ICONS[i.ic] ? i.ic : 'det', note:String(i.note || '').trim(), custom:!!i.custom})),
-    rates:d.rates.map(r => ({r:n0(r.r), t:String(r.t).trim()}))
+    rates:d.rates.map(r => ({r:n0(r.r), t:String(r.t).trim()})),
+    recipes:d.recipes.map(r => ({id:String(r.id), n:String(r.n).trim(), std:n0(r.std), adv:n0(r.adv), rank:Math.min(4, n0(r.rank)), item:r.item && ITEM[r.item] ? r.item : '', kind:r.kind === 'adv' ? 'adv' : 'item', ic:ICONS[r.ic] ? r.ic : 'gun'}))
   };
   try {
     await Backend.setConfig(cfg); applyConfig(cfg); bd = JSON.parse(JSON.stringify(snapshotCfg())); renderBuilder(); toast('Настройки сохранены и уже действуют у всех.', 'good');
@@ -1176,6 +1322,7 @@ $('auth-form').addEventListener('submit', async e => {
 function showAuth(){ $('boot').hidden = true; $('app').hidden = true; $('auth').hidden = false; setAuthMode('login'); }
 let auditRows = [];
 let order = null, unwatchOrder = null, ordEditing = false, ordDraft = null;
+let techFlag = false, techIds = new Set();
 let treasury = null, unwatchTr = null, myDebt = 0, debts = new Map();
 
 async function startSession(id, fresh){
@@ -1187,7 +1334,7 @@ async function startSession(id, fresh){
     cur = normalize(p); uid = id;
     const [s, pn] = await Promise.all([Backend.getCloth(id,'shirt').catch(()=>''), Backend.getCloth(id,'pants').catch(()=>'')]);
     clothCache.shirt = s || ''; clothCache.pants = pn || '';
-    leaderFlag = await Backend.leaderRole(id).catch(() => ''); memberFlag = await Backend.isMember(id).catch(() => false);
+    leaderFlag = await Backend.leaderRole(id).catch(() => ''); memberFlag = await Backend.isMember(id).catch(() => false); techFlag = await Backend.isTech(id).catch(() => false);
     if (unwatch) unwatch(); unwatch = Backend.watchProfile(id, onRemote);
     if (unwatchOrder) unwatchOrder(); order = null; unwatchOrder = Backend.watchOrder(o => { order = o; if (!ordEditing) renderOrder(); });
     if (unwatchTr) unwatchTr(); treasury = null; unwatchTr = Backend.watchTreasury(t => { treasury = t; renderLoan(); });
@@ -1205,12 +1352,12 @@ function onRemote(data){
   cur = normalize(Object.assign({}, cur, data)); if (cur.theme !== skin) setSkin(cur.theme); if ((cur.wall || '') !== wallName) setWall(cur.wall); renderAll(); refreshOutfit();
 }
 function endSession(){
-  cur = null; uid = null; allUsers = []; leaderFlag = ''; memberFlag = false; leaderRoles = new Map(); memberIds = new Set(); selUser = ''; auditRows = []; if (unwatch) unwatch(); unwatch = null; if (unwatchOrder) unwatchOrder(); unwatchOrder = null; if (unwatchTr) unwatchTr(); unwatchTr = null; treasury = null; myDebt = 0; debts = new Map(); wallName = ''; order = null; ordEditing = false;
+  cur = null; uid = null; allUsers = []; leaderFlag = ''; memberFlag = false; techFlag = false; techIds = new Set(); leaderRoles = new Map(); memberIds = new Set(); selUser = ''; auditRows = []; if (unwatch) unwatch(); unwatch = null; if (unwatchOrder) unwatchOrder(); unwatchOrder = null; if (unwatchTr) unwatchTr(); unwatchTr = null; treasury = null; myDebt = 0; debts = new Map(); wallName = ''; order = null; ordEditing = false;
   clothCache.shirt = clothCache.pants = '';
   audio.pause(); curTrack = ''; document.body.classList.remove('playing');
   setSkin('blue'); showAuth();
 }
-const CUR_NAME = {points:'очков', merits:'заслуг', reputation:'репутации'};
+const CUR_NAME = {points:'очков', merits:'заслуг', reputation:'репутации', compStd:'станд. компонентов', compAdv:'прод. компонентов'};
 async function logAudit(e){
   try { await Backend.addAudit(Object.assign({at:Date.now(), actorId:uid, actorNick:cur.nick, targetId:'', targetNick:'', kind:'', cur:'', delta:0, note:''}, e)); }
   catch(err){ toast('Действие выполнено, но запись в журнал не сохранилась: ' + authError(err), 'bad'); }
@@ -1243,18 +1390,20 @@ async function removeItem(itemId){
     await logAudit({targetId:x.id, targetNick:x.nick, kind:'item', note:ITEM[itemId].n}); loadAudit();
   } catch(e){ toast('Не удалось забрать предмет: ' + authError(e), 'bad'); }
 }
-const ROLE_ACC = {deputy:'заместителем', io:'лидером ИО', member:'членом ИО'};
+const ROLE_ACC = {deputy:'заместителем', io:'лидером ИО', member:'членом ИО', tech:'техником'};
 async function toggleRole(role){
   const x = allUsers.find(u => u.id === selUser); if (!x) return;
-  if (role === 'member' ? !(isLeader(cur) || isIoLead(cur)) : !isOwner(cur)) return;
-  const on = role === 'member' ? !memberIds.has(x.id) : leaderRoles.get(x.id) !== role;
+  if (role === 'member' ? !(isLeader(cur) || isIoLead(cur)) : role === 'tech' ? !isLeader(cur) : !isOwner(cur)) return;
+  const on = role === 'member' ? !memberIds.has(x.id) : role === 'tech' ? !techIds.has(x.id) : leaderRoles.get(x.id) !== role;
   try {
     if (role === 'member') await Backend.setMember(x.id, x.nick, on);
+    else if (role === 'tech') await Backend.setTech(x.id, x.nick, on);
     else await Backend.setLeader(x.id, x.nick, on, role);
     if (role === 'member') on ? memberIds.add(x.id) : memberIds.delete(x.id);
+    else if (role === 'tech') on ? techIds.add(x.id) : techIds.delete(x.id);
     else on ? leaderRoles.set(x.id, role) : leaderRoles.delete(x.id);
     renderSettings();
-    toast(on ? `${x.nick} назначен ${ROLE_ACC[role]}.` + (role === 'member' ? '' : ' Панель появится у него после обновления страницы.') : `У ${x.nick} снята роль (${ROLE_ACC[role]}).`, 'good');
+    toast(on ? `${x.nick} назначен ${ROLE_ACC[role]}.` + (role === 'member' || role === 'tech' ? ' Роль заработает после обновления страницы.' : ' Панель появится у него после обновления страницы.') : `У ${x.nick} снята роль (${ROLE_ACC[role]}).`, 'good');
     await logAudit({targetId:x.id, targetNick:x.nick, kind:'role', note:`${role}|${on ? 'on' : 'off'}`}); loadAudit();
   } catch(e){ toast('Не удалось изменить роль: ' + authError(e), 'bad'); }
 }
@@ -1272,7 +1421,7 @@ function renderAudit(){
     const t = slot(r.targetId, r.targetNick), a = slot(r.actorId, r.actorNick);
     t.got[r.cur] = (t.got[r.cur] || 0) + r.delta; a.gave[r.cur] = (a.gave[r.cur] || 0) + r.delta;
   }
-  const fmt = o => Object.entries(o).filter(([,v]) => v).map(([k,v]) => `<span class="${v<0?'neg':'pos'}">${k==='points'?'очки':k==='merits'?'заслуги':'репутация'} ${v>0?'+':''}${v}</span>`).join('<br>') || '—';
+  const fmt = o => Object.entries(o).filter(([,v]) => v).map(([k,v]) => `<span class="${v<0?'neg':'pos'}">${({points:'очки', merits:'заслуги', reputation:'репутация', compStd:'станд. комп.', compAdv:'прод. комп.'})[k] || k} ${v>0?'+':''}${v}</span>`).join('<br>') || '—';
   $('audit-sum').innerHTML = Object.values(sum).sort((a,b) => String(a.nick).localeCompare(String(b.nick))).map(x =>
     `<tr><td class="n">${esc(x.nick)}</td><td>${fmt(x.got)}</td><td>${fmt(x.gave)}</td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--muted)">Пока нет записей.</td></tr>';
   const tm = t => new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -1280,6 +1429,8 @@ function renderAudit(){
     const A = `<b>${esc(r.actorNick)}</b>`, T = `<b>${esc(r.targetNick)}</b>`, d = r.delta > 0 ? '+' + r.delta : r.delta, c = CUR_NAME[r.cur] || '';
     if (r.kind === 'adjust') return `${A} ${r.delta > 0 ? 'выдал' : 'забрал у'} ${T}: ${d} ${c}`;
     if (r.kind === 'code') return `${T} получил по коду от ${A}: ${d} ${c}`;
+    if (r.kind === 'craft') return `${T} изготовил: ${esc(r.note)}`;
+    if (r.kind === 'sell') return `${T} сдал на склад: ${esc(r.note)}`;
     if (r.kind === 'loan') return `${T} взял кредит: ${money(r.delta)} (${esc(r.note)})`;
     if (r.kind === 'debt') return `${A} списал долг у ${T}: ${money(-r.delta)} (${esc(r.note)})`;
     if (r.kind === 'treasury') return `${A} изменил казну: ${esc(r.note)}`;
@@ -1287,14 +1438,14 @@ function renderAudit(){
     if (r.kind === 'order') return `${A} изменил главный приказ: «${esc(r.note)}»`;
     if (r.kind === 'item') return `${A} забрал у ${T} предмет: ${esc(r.note)}`;
     if (r.kind === 'role'){ const [role, st] = r.note.includes('|') ? r.note.split('|') : ['deputy', r.note === 'назначен' ? 'on' : 'off'], nm = ROLE_ACC[role] || role;
-      return `${A}: ${T} ${st === 'on' ? 'назначен ' + nm : 'больше не ' + ({deputy:'заместитель', io:'лидер ИО', member:'член ИО'}[role] || role)}`; }
+      return `${A}: ${T} ${st === 'on' ? 'назначен ' + nm : 'больше не ' + ({deputy:'заместитель', io:'лидер ИО', member:'член ИО', tech:'техник'}[role] || role)}`; }
     return esc(r.kind);
   };
   $('audit-log').innerHTML = rows.slice(0,200).map(r => `<div><time>${tm(r.at)}</time>${line(r)}</div>`).join('') || '<em style="color:var(--muted)">Пусто</em>';
   $('audit-info').textContent = `Записей в журнале: ${rows.length}${rows.length >= 1000 ? ' (показаны последние 1000)' : ''}. «Получил» и «выдал» считаются по ним.`;
 }
 async function loadAccounts(){
-  try { allUsers = await Backend.listProfiles(); try { leaderRoles = new Map((await Backend.listLeaders()).map(l => [l.id, l.role])); } catch(_){} try { memberIds = new Set(await Backend.listMembers()); } catch(_){} if (isLeader(me())) { try { debts = new Map((await Backend.listLoans()).filter(l => l.debt > 0).map(l => [l.id, l.debt])); } catch(_){} } renderSettings(); }
+  try { allUsers = await Backend.listProfiles(); try { leaderRoles = new Map((await Backend.listLeaders()).map(l => [l.id, l.role])); } catch(_){} try { memberIds = new Set(await Backend.listMembers()); } catch(_){} try { techIds = new Set(await Backend.listTechs()); } catch(_){} if (isLeader(me())) { try { debts = new Map((await Backend.listLoans()).filter(l => l.debt > 0).map(l => [l.id, l.debt])); } catch(_){} } renderSettings(); }
   catch(e){ toast('Не удалось загрузить список аккаунтов: ' + authError(e), 'bad'); }
 }
 
@@ -1320,12 +1471,13 @@ function applyType(){
 }
 function go(page){
   if (page === 'builder' && !isOwner(me())) page = 'menu';
-  if (isVol(me()) && page === 'shop') page = 'rates';
+  if (isVol(me()) && (page === 'shop' || page === 'craft')) page = 'rates';
   if (!isVol(me()) && page === 'rates') page = 'menu';
   document.querySelectorAll('nav.side .plate').forEach(b => b.classList.toggle('is-active', b.dataset.page === page));
-  ['menu','shop','rates','order','builder','settings'].forEach(p => { $('p-'+p).hidden = p !== page; });
+  ['menu','shop','craft','rates','order','builder','settings'].forEach(p => { $('p-'+p).hidden = p !== page; });
   closeHelp();
   if (page === 'shop' && uid && !isVol(me())) Backend.getLoan(uid).then(l => { myDebt = (l || {}).debt || 0; renderLoan(); }).catch(() => {});
+  if (page === 'craft') renderCraft();
   if (page === 'order') renderOrder();
   if (page === 'builder') openBuilder();
   if (page === 'menu') requestAnimationFrame(fitAvatar);
@@ -1345,10 +1497,11 @@ function renderAll(){
   setStat('st-points', u.points); setStat('st-merits', u.merits); setStat('st-rep', u.reputation || 0);
   $('cap-nick').textContent = u.nick; $('cap-rank').textContent = isVol(u) ? 'Волонтёр отряда «Восход»' : 'Ранг: ' + rankOf(u);
   $('acc-nick').textContent = u.nick; $('acc-rank').textContent = rankOf(u);
-  const role = isOwner(u) ? 'Лидер' : leaderFlag === 'deputy' ? 'Заместитель лидера' : leaderFlag === 'io' ? 'Лидер ИО' : memberFlag ? 'Член ИО' : '';
+  const role = [isOwner(u) ? 'Лидер' : leaderFlag === 'deputy' ? 'Заместитель лидера' : leaderFlag === 'io' ? 'Лидер ИО' : '', memberFlag ? 'Член ИО' : '', techFlag ? 'Техник' : ''].filter(Boolean).join(', ');
   $('acc-role').hidden = !role; $('acc-role-v').textContent = role;
   
   if (!$('p-shop').hidden) { renderShop(); renderLoan(); }
+  if (!$('p-craft').hidden) renderCraft();
   if (!$('p-rates').hidden) renderRates();
   if (!$('p-settings').hidden) renderSettings();
 }
@@ -1422,6 +1575,95 @@ async function clearOrder(){
   try { await Backend.clearOrder(); order = null; ordEditing = false; ordDraft = null; renderOrder(); toast('Приказ снят.', 'good'); await logAudit({kind:'order', note:'приказ снят'}); }
   catch(e){ toast('Не удалось снять приказ: ' + authError(e), 'bad'); }
 }
+/* ================== КОМПОНЕНТЫ И КРАФТ ================== */
+const hasItem = (u, id) => { const it = ITEM[id]; return !!it && (u.extra.includes(id) || (!!it.pack && u.level >= it.pack)); };
+const techCost = v => techFlag ? Math.ceil(v / CONFIG.TECH_DIV) : v;
+function renderCraft(){
+  const u = me(); if (!u || $('p-craft').hidden || isVol(u)) return;
+  const std = u.compStd || 0, adv = u.compAdv || 0, P = CONFIG.PACK_SIZE;
+  $('c-std').textContent = std; $('c-adv').textContent = adv;
+  $('c-role').textContent = techFlag ? `Вы техник: все цены крафта в ${CONFIG.TECH_DIV} раза ниже.` : 'Техники платят за крафт в несколько раз меньше. Роль выдаёт лидер или заместитель.';
+  $('sell-std').textContent = `Сдать ${P} станд. → +${CONFIG.SELL_STD} оч.`; $('sell-std').disabled = std < P;
+  $('sell-adv').textContent = `Сдать ${P} прод. → +${CONFIG.SELL_ADV} оч.`; $('sell-adv').disabled = adv < P;
+  $('craft-sub').textContent = techFlag ? 'Скидка техника применена' : 'Изготовление из компонентов';
+  $('craft-list').innerHTML = RECIPES.map(r => {
+    const cs = techCost(r.std), ca = techCost(r.adv);
+    const need = [cs ? `<b>${cs}</b> станд.` : '', ca ? `<b>${ca}</b> прод.` : ''].filter(Boolean).join(' + ') || 'бесплатно';
+    const was = techFlag && (r.std || r.adv) ? `<s>${[r.std ? r.std + ' станд.' : '', r.adv ? r.adv + ' прод.' : ''].filter(Boolean).join(' + ')}</s>` : '';
+    const reqs = [r.rank ? `ранг «${RANKS[r.rank]}»` : '', r.item ? `опция «${esc(ITEM[r.item].n)}»` : ''].filter(Boolean);
+    let act;
+    if (u.level < r.rank) act = `<button class="btn btn-sm is-off" type="button" disabled>Ранг: ${RANKS[r.rank]}</button>`;
+    else if (r.item && !hasItem(u, r.item)) act = `<button class="btn btn-sm is-off" type="button" disabled>Нужна опция</button>`;
+    else act = `<button class="btn btn-sm ${std < cs || adv < ca ? 'is-short' : ''}" type="button" data-act="craft" data-id="${esc(r.id)}">Изготовить</button>`;
+    return `<div class="rcp"><div class="ic">${icon(r.ic)}</div><div><h3>${esc(r.n)}</h3><div class="meta">${was}${need}${reqs.length ? ' · нужно: ' + reqs.join(', ') : ''}</div></div><div class="buy">${act}</div></div>`;
+  }).join('') || '<em style="color:var(--muted)">Рецептов пока нет.</em>';
+  const tm = t => new Date(t).toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+  $('craft-log').innerHTML = (u.crafts || []).slice(0, 12).map(c => `<div><time>${tm(c.at)}</time>${esc(c.n)}${c.m ? ' (мастерская работа)' : ''}</div>`).join('') || '<em style="color:var(--muted)">Пока ничего.</em>';
+}
+async function craft(id){
+  const u = me(), r = RECIPES.find(x => x.id === id); if (!u || !r || isVol(u) || !$('mg').hidden) return;
+  if (u.level < r.rank) return toast('Нужен ранг «' + RANKS[r.rank] + '».', 'bad');
+  if (r.item && !hasItem(u, r.item)) return toast('Сначала нужна опция «' + ITEM[r.item].n + '».', 'bad');
+  const cs = techCost(r.std), ca = techCost(r.adv);
+  if ((u.compStd || 0) < cs || (u.compAdv || 0) < ca) return toast(`Не хватает компонентов: нужно ${cs} станд. и ${ca} прод., у вас ${u.compStd || 0} и ${u.compAdv || 0}.`, 'bad');
+  u.compStd -= cs; u.compAdv -= ca;
+  const entry = {n:r.n, at:Date.now()};
+  if (r.kind === 'adv') u.compAdv += 1; else u.crafts = [entry, ...(u.crafts || [])].slice(0, 30);
+  clearTimeout(saveTimer); saveTimer = null; renderAll();
+  toast(`Изготовлено: ${r.n}.` + (r.kind === 'item' ? ' Получите предмет у лидера или заместителя.' : ''), 'good');
+  try { await flushSave(); } catch(_){}
+  try { await Backend.addAudit({at:Date.now(), actorId:uid, actorNick:u.nick, targetId:uid, targetNick:u.nick, kind:'craft', cur:'', delta:0, note:r.n + (techFlag ? ' (техник)' : '')}); } catch(_){}
+  if (Math.random() * 100 < CONFIG.MG_CHANCE) startMinigame(async win => {
+    if (!win) return;
+    const bs = cs ? Math.max(1, Math.floor(cs * CONFIG.MG_REFUND / 100)) : 0, ba = Math.floor(ca * CONFIG.MG_REFUND / 100);
+    if (!bs && !ba) return;
+    u.compStd += bs; u.compAdv += ba; if (entry && r.kind === 'item') entry.m = 1;
+    renderAll(); toast(`Мастерская работа! Возвращено: ${[bs ? bs + ' станд.' : '', ba ? ba + ' прод.' : ''].filter(Boolean).join(' и ')}.`, 'good');
+    clearTimeout(saveTimer); saveTimer = null; try { await flushSave(); } catch(_){}
+  });
+}
+async function sellComponents(t){
+  const u = me(), P = CONFIG.PACK_SIZE, key = t === 'adv' ? 'compAdv' : 'compStd', pts = t === 'adv' ? CONFIG.SELL_ADV : CONFIG.SELL_STD;
+  if (!u || isVol(u) || (u[key] || 0) < P) return toast(`Сдавать можно только пачками по ${P}.`, 'bad');
+  u[key] -= P; u.points += pts; renderAll(); toast(`Сдано ${P} ${t === 'adv' ? 'продвинутых' : 'стандартных'}. Получено ${pts} очков.`, 'good');
+  clearTimeout(saveTimer); saveTimer = null; try { await flushSave(); } catch(_){}
+  try { await Backend.addAudit({at:Date.now(), actorId:uid, actorNick:u.nick, targetId:uid, targetNick:u.nick, kind:'sell', cur:'points', delta:pts, note:`${P} ${t === 'adv' ? 'прод.' : 'станд.'} за ${pts} очков`}); } catch(_){}
+}
+/* --- мини-игра: нажать в тайминг --- */
+let mgS = null;
+function startMinigame(done){
+  const W = .2, zs = .14 + Math.random() * (.86 - W - .14);
+  mgS = {done, zs, W, pos:0, go:false, over:false, raf:0, t0:0};
+  $('mg').hidden = false; $('mg-box').className = 'mg-box';
+  $('mg-zone').style.left = zs * 100 + '%'; $('mg-zone').style.width = W * 100 + '%'; $('mg-marker').style.left = '0%';
+  $('mg-hint').textContent = 'Приготовьтесь…'; $('mg-res').textContent = ''; $('mg-stop').textContent = 'Стоп'; $('mg-stop').disabled = true;
+  setTimeout(() => {
+    const m = mgS; if (!m || m.over) return;
+    m.go = true; $('mg-stop').disabled = false; $('mg-stop').focus();
+    $('mg-hint').textContent = 'Нажмите «Стоп», пробел или на шкалу, когда маркер в зелёной зоне.';
+    const loop = ts => { if (m.over) return; if (!m.t0) m.t0 = ts; const e = (ts - m.t0) / 1000 * .85; m.pos = 1 - Math.abs((e % 2) - 1); $('mg-marker').style.left = m.pos * 100 + '%'; m.raf = requestAnimationFrame(loop); };
+    m.raf = requestAnimationFrame(loop);
+  }, 800);
+}
+function mgAct(){
+  const m = mgS; if (!m || $('mg').hidden) return;
+  if (m.over){ $('mg').hidden = true; mgS = null; return; }
+  if (!m.go) return;
+  m.over = true; cancelAnimationFrame(m.raf);
+  const hit = m.pos >= m.zs && m.pos <= m.zs + m.W;
+  $('mg-box').className = 'mg-box done ' + (hit ? 'hit' : 'miss');
+  $('mg-res').textContent = hit ? 'Точно в цель!' : 'Мимо. Ничего страшного, предмет уже изготовлен.';
+  $('mg-hint').textContent = hit ? 'Часть компонентов вернётся вам.' : '';
+  $('mg-stop').textContent = 'Закрыть';
+  Promise.resolve(m.done(hit)).catch(() => {});
+}
+$('mg-stop').addEventListener('click', mgAct);
+$('mg-bar').addEventListener('pointerdown', e => { e.preventDefault(); if (mgS && mgS.go && !mgS.over) mgAct(); });
+document.addEventListener('keydown', e => {
+  if ($('mg').hidden) return;
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); if (e.key === 'Escape' && mgS && !mgS.over) { if (mgS.go) { mgS.pos = -1; mgAct(); } return; } mgAct(); }
+});
+
 /* ================== КАЗНА И КРЕДИТЫ ================== */
 const money = n => (n || 0).toLocaleString('ru-RU') + ' ' + CONFIG.CURRENCY;
 function renderLoan(){
@@ -1660,11 +1902,11 @@ function renderSettings(){
   $('now-sub').textContent = !t ? 'Выберите файл ниже' : m.off ? 'Музыка выключена' : 'Играет по кругу';
   $('acc-box').hidden = !canGive(u); $('audit-box').hidden = !isLeader(u);
   if (canGive(u)) $('acc-rows').innerHTML = allUsers.slice().sort((a,b)=>(b.level||0)-(a.level||0)||String(a.nick).localeCompare(String(b.nick))).map(x =>
-    `<tr class="pick ${x.id===selUser?'sel':''}" data-act="acc-pick" data-id="${esc(x.id||'')}"><td class="n">${esc(x.nick)}${roleTag(x.id) ? ` <span class="tag ok">${roleTag(x.id)}</span>` : ''}</td><td>${isVol(x) ? 'Волонтёр' : RANKS[x.level||0]}</td><td>${isVol(x) ? '—' : x.points||0}</td><td>${isVol(x) ? '—' : x.merits||0}</td><td>${isVol(x) ? (x.reputation||0) : '—'}</td><td>${debts.get(x.id) ? `<span class="neg">${debts.get(x.id).toLocaleString('ru-RU')}</span>` : '—'}</td></tr>`).join('');
+    `<tr class="pick ${x.id===selUser?'sel':''}" data-act="acc-pick" data-id="${esc(x.id||'')}"><td class="n">${esc(x.nick)}${roleTags(x.id).map(t => ` <span class="tag ok">${t}</span>`).join('')}</td><td>${isVol(x) ? 'Волонтёр' : RANKS[x.level||0]}</td><td>${isVol(x) ? '—' : x.points||0}</td><td>${isVol(x) ? '—' : x.merits||0}</td><td>${isVol(x) ? (x.reputation||0) : '—'}</td><td>${debts.get(x.id) ? `<span class="neg">${debts.get(x.id).toLocaleString('ru-RU')}</span>` : '—'}</td><td>${isVol(x) ? '—' : (x.compStd||0) + ' / ' + (x.compAdv||0)}</td></tr>`).join('');
   const sel = allUsers.find(x => x.id === selUser);
   $('adj').hidden = !(canGive(u) && sel);
   if (sel) {
-    $('adj-nick').textContent = sel.nick; $('adj-vals').textContent = isVol(sel) ? `репутация ${sel.reputation||0} / ${CONFIG.REP_MAX}` : `очки ${sel.points||0}, заслуги ${sel.merits||0}`;
+    $('adj-nick').textContent = sel.nick; $('adj-vals').textContent = isVol(sel) ? `репутация ${sel.reputation||0} / ${CONFIG.REP_MAX}` : `очки ${sel.points||0}, заслуги ${sel.merits||0}, компоненты ${sel.compStd||0} / ${sel.compAdv||0}`;
     const full = isLeader(u), owner = isOwner(u);
     $('adj-pl').hidden = isVol(sel); $('adj-vol').hidden = !isVol(sel) || !full; $('adj-items-wrap').hidden = isVol(sel) || !full;
     document.querySelectorAll('#adj-pl [data-full]').forEach(b => { b.hidden = !full; });
@@ -1678,6 +1920,8 @@ function renderSettings(){
     $('adj-lead').textContent = lr === 'deputy' ? 'Снять заместителя' : 'Назначить заместителем';
     $('adj-iolead').textContent = lr === 'io' ? 'Снять лидера ИО' : 'Назначить лидером ИО';
     $('adj-member').textContent = memberIds.has(sel.id) ? 'Снять члена ИО' : 'Назначить членом ИО';
+    $('adj-tech').hidden = !full; $('adj-tech').textContent = techIds.has(sel.id) ? 'Снять техника' : 'Назначить техником';
+    $('adj-comp').hidden = isVol(sel) || !full;
   }
   $('tracks').innerHTML = TRACKS.map(x => {
     const on = m.track === x.id;
@@ -1868,9 +2112,11 @@ document.addEventListener('click', e => {
   else if (a === 'del-go') deleteAccount();
   else if (a === 'cloth-pick') $('file-' + b.dataset.kind).click();
   else if (a === 'cloth-reset'){ setCustom(b.dataset.kind, '').then(() => { refreshOutfit(); toast('Возвращена форма по рангу.'); }); }
+  else if (a === 'craft') craft(b.dataset.id);
+  else if (a === 'sell') sellComponents(b.dataset.t);
   else if (a === 'b-save') saveBuilder();
   else if (a === 'b-reset') resetBuilder(b);
-  else if (a === 'b-add'){ if (b.dataset.list === 'items') bd.items.push({id:newItemId(), n:'', p:50, req:1, pack:0, ic:'det', note:'', custom:false}); else bd.rates.push({r:0, t:''}); renderBuilder(); }
+  else if (a === 'b-add'){ if (b.dataset.list === 'items') bd.items.push({id:newItemId(), n:'', p:50, req:1, pack:0, ic:'det', note:'', custom:false}); else if (b.dataset.list === 'recipes') bd.recipes.push({id:newItemId(), n:'', std:10, adv:0, rank:0, item:'', kind:'item', ic:'gun'}); else bd.rates.push({r:0, t:''}); renderBuilder(); }
   else if (a === 'b-del'){ bd[b.dataset.list].splice(+b.dataset.i, 1); renderBuilder(); }
   else if (a === 'ord-edit') openOrderEdit();
   else if (a === 'ord-cancel'){ ordEditing = false; ordDraft = null; renderOrder(); }

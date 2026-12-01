@@ -36,7 +36,7 @@ service cloud.firestore {
         && request.resource.data.level >= resource.data.level
         && request.resource.data.level <= resource.data.level + 1;
       allow update: if isLeader()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['merits', 'points', 'extra', 'reputation']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['merits', 'points', 'extra', 'reputation', 'compStd', 'compAdv']);
       // лидер ИО может только увеличивать очки
       allow update: if isIoLead()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points'])
@@ -56,6 +56,12 @@ service cloud.firestore {
     match /members/{memberId} {
       allow read: if signedIn() && (request.auth.uid == memberId || canGive());
       allow write: if canGive();
+    }
+
+    // техники: роль выдают владелец и заместители, скидка на крафт
+    match /techs/{techId} {
+      allow read: if signedIn() && (request.auth.uid == techId || canGive());
+      allow write: if isLeader();
     }
 
     match /clothes/{docId} {
@@ -108,7 +114,7 @@ service cloud.firestore {
       allow read: if isLeader();
       allow create: if signedIn() && (
         (canGive() && request.resource.data.actorId == request.auth.uid)
-        || (request.resource.data.targetId == request.auth.uid && request.resource.data.kind in ['code', 'loan']));
+        || (request.resource.data.targetId == request.auth.uid && request.resource.data.kind in ['code', 'loan', 'craft', 'sell']));
       allow update, delete: if false;
     }
   }
