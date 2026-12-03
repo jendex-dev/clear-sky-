@@ -295,7 +295,7 @@ body.playing .eq i:nth-child(4){animation-delay:-.15s}body.playing .eq i:nth-chi
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips em{color:var(--muted);font-size:13px}
 .chip{font-size:13px;padding:5px 10px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.45);color:#ffb1b1;transition:background .15s,color .15s}
 .chip:hover{background:rgba(255,107,107,.35);color:#fff}
-.chip.add{background:rgba(120,200,140,.1);border:1px dashed rgba(120,200,140,.55);color:#b8e8c6}.chip.add:hover{background:rgba(120,200,140,.35);color:#fff}
+.chip.add{background:rgba(120,200,140,.1);border:1px dashed rgba(120,200,140,.55);color:#b8e8c6}.chip.is-cur{background:rgba(120,200,140,.4);border:1px solid #9fe0b3;color:#fff;cursor:default}.chip.add:hover{background:rgba(120,200,140,.35);color:#fff}
 .acc-table .tag{font-size:11px;padding:2px 6px;margin-left:6px}
 .track strong{display:block;font-family:var(--f-display);font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:19px}
 .track small{color:var(--muted)}
@@ -802,9 +802,7 @@ select{appearance:auto}
           <div class="adj-items" id="adj-items-wrap">
             <span class="adj-lbl">Есть у игрока (нажмите, чтобы забрать):</span><div id="adj-items" class="chips"></div>
             <span class="adj-lbl">Можно выдать (нажмите, чтобы выдать):</span><div id="adj-give" class="chips"></div>
-            <div class="adj-row" style="gap:8px;align-items:center"><span class="adj-lbl">Ранг и пак: <b id="adj-rank"></b></span>
-              <button class="btn btn-sm" type="button" data-act="rank" data-s="1">Выдать следующий пак</button>
-              <button class="btn btn-sm btn-danger" type="button" data-act="rank" data-s="-1">Забрать последний пак</button></div>
+            <span class="adj-lbl">Ранг (нажмите на нужный, очки и заслуги не меняются):</span><div id="adj-ranks" class="chips"></div>
           </div>
           <div class="adj-items" id="adj-debt-wrap" hidden>
             <span class="adj-lbl">Долг: <b id="adj-debt-v">0</b></span>
@@ -1403,11 +1401,11 @@ async function setItem(itemId, give){
     await logAudit({targetId:x.id, targetNick:x.nick, kind:'item', note:it.n + '|' + (give ? 'give' : 'take')}); loadAudit();
   } catch(e){ toast('Не удалось изменить предметы: ' + authError(e), 'bad'); }
 }
-async function changeRank(sign){
+async function changeRank(to){
   if (!isLeader(cur) || !selUser) return;
   const x = allUsers.find(u => u.id === selUser); if (!x || isVol(x)) return;
-  const from = x.level || 0, to = from + sign;
-  if (to < 0 || to > PACKS.length) return toast(sign > 0 ? 'Это уже высший пак.' : 'У игрока нет паков.', 'bad');
+  const from = x.level || 0;
+  if (to === from || !(to >= 0 && to <= PACKS.length)) return;
   const ret = (x.returned || []).filter(id => ITEM[id] && ITEM[id].pack && ITEM[id].pack <= to);
   try {
     await Backend.patchUser(selUser, {level: to, returned: ret});
@@ -1942,7 +1940,7 @@ function renderSettings(){
     ITEMS.forEach(it => { const p = inPack(sel, it), e = (sel.extra || []).includes(it.id); (p || e ? has : can).push({it, p}); });
     $('adj-items').innerHTML = has.length ? has.map(({it, p}) => `<button class="chip" type="button" data-act="rm-item" data-id="${esc(it.id)}" title="Забрать предмет">${esc(it.n)}${p ? ' (пак)' : ''} ✕</button>`).join('') : '<em>нет</em>';
     $('adj-give').innerHTML = can.length ? can.map(({it}) => `<button class="chip add" type="button" data-act="give-item" data-id="${esc(it.id)}" title="Выдать предмет">+ ${esc(it.n)}</button>`).join('') : '<em>всё уже выдано</em>';
-    $('adj-rank').textContent = RANKS[sel.level || 0];
+    $('adj-ranks').innerHTML = RANKS.map((n, i) => `<button class="chip ${i === (sel.level || 0) ? 'is-cur' : 'add'}" type="button" data-act="rank" data-n="${i}">${esc(n)}</button>`).join('');
     const selOwner = CONFIG.LEADERS.some(n => n.toLowerCase() === String(sel.nick).toLowerCase()), lr = leaderRoles.get(sel.id);
     const dv = debts.get(sel.id) || 0;
     $('adj-debt-wrap').hidden = !full || isVol(sel) || !dv; $('adj-debt-v').textContent = money(dv);
@@ -2172,7 +2170,7 @@ document.addEventListener('click', e => {
   else if (a === 'audit-refresh') loadAudit();
   else if (a === 'rm-item') setItem(b.dataset.id, false);
   else if (a === 'give-item') setItem(b.dataset.id, true);
-  else if (a === 'rank') changeRank(+b.dataset.s);
+  else if (a === 'rank') changeRank(+b.dataset.n);
   else if (a === 'role') toggleRole(b.dataset.role);
   else if (a === 'logout'){ flushSave().finally(() => Backend.logout()); }
 });
