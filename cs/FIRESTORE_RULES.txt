@@ -36,7 +36,8 @@ service cloud.firestore {
         && request.resource.data.level >= resource.data.level
         && request.resource.data.level <= resource.data.level + 1;
       allow update: if isLeader()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['merits', 'points', 'extra', 'reputation', 'compStd', 'compAdv']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['merits', 'points', 'extra', 'returned', 'level', 'reputation', 'compStd', 'compAdv'])
+        && request.resource.data.level >= 0 && request.resource.data.level <= 4;
       // лидер ИО может только увеличивать очки
       allow update: if isIoLead()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points'])

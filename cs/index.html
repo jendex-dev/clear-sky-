@@ -295,6 +295,7 @@ body.playing .eq i:nth-child(4){animation-delay:-.15s}body.playing .eq i:nth-chi
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips em{color:var(--muted);font-size:13px}
 .chip{font-size:13px;padding:5px 10px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.45);color:#ffb1b1;transition:background .15s,color .15s}
 .chip:hover{background:rgba(255,107,107,.35);color:#fff}
+.chip.add{background:rgba(120,200,140,.1);border:1px dashed rgba(120,200,140,.55);color:#b8e8c6}.chip.add:hover{background:rgba(120,200,140,.35);color:#fff}
 .acc-table .tag{font-size:11px;padding:2px 6px;margin-left:6px}
 .track strong{display:block;font-family:var(--f-display);font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:19px}
 .track small{color:var(--muted)}
@@ -798,7 +799,13 @@ select{appearance:auto}
             <button class="btn btn-sm btn-danger" type="button" data-act="adj" data-k="reputation" data-s="-1">− репутация</button>
             </span>
           </div>
-          <div class="adj-items" id="adj-items-wrap"><span class="adj-lbl">Предметы, купленные за очки (нажмите, чтобы забрать):</span><div id="adj-items" class="chips"></div></div>
+          <div class="adj-items" id="adj-items-wrap">
+            <span class="adj-lbl">Есть у игрока (нажмите, чтобы забрать):</span><div id="adj-items" class="chips"></div>
+            <span class="adj-lbl">Можно выдать (нажмите, чтобы выдать):</span><div id="adj-give" class="chips"></div>
+            <div class="adj-row" style="gap:8px;align-items:center"><span class="adj-lbl">Ранг и пак: <b id="adj-rank"></b></span>
+              <button class="btn btn-sm" type="button" data-act="rank" data-s="1">Выдать следующий пак</button>
+              <button class="btn btn-sm btn-danger" type="button" data-act="rank" data-s="-1">Забрать последний пак</button></div>
+          </div>
           <div class="adj-items" id="adj-debt-wrap" hidden>
             <span class="adj-lbl">Долг: <b id="adj-debt-v">0</b></span>
             <div class="adj-row" style="gap:8px;align-items:center">
@@ -816,7 +823,7 @@ select{appearance:auto}
           </div>
         </div>
         <div class="acc-wrap"><table class="acc-table"><thead><tr><th>Ник</th><th>Ранг</th><th>Очки</th><th>Заслуги</th><th>Репутация</th><th>Долг</th><th>Комп.</th></tr></thead><tbody id="acc-rows"></tbody></table></div>
-        <small style="color:var(--muted)">Нажмите на игрока в списке: лидер ИО может выдавать только очки и назначать членов ИО. Лидер и заместители могут выдать или забрать очки и заслуги, забрать купленный предмет и (лидеру) назначить заместителя. Репутация — только у волонтёров.</small>
+        <small style="color:var(--muted)">Нажмите на игрока в списке: лидер ИО может выдавать только очки и назначать членов ИО. Лидер и заместители могут выдать или забрать очки, заслуги, предметы и паки и (лидеру) назначить заместителя. Репутация — только у волонтёров.</small>
     </div>
       <div class="box wide" id="audit-box" hidden>
         <div class="acc-head"><h2>Журнал аудита</h2><button class="btn btn-sm" type="button" data-act="audit-refresh">Обновить</button></div>
@@ -970,6 +977,7 @@ const FirebaseBackend = {
   async isMember(id){ return (await this.fs.collection('members').doc(id).get()).exists; },
   async listMembers(){ return (await this.fs.collection('members').get()).docs.map(d => d.id); },
   setMember(id, nick, on){ const r = this.fs.collection('members').doc(id); return on ? r.set({nick, at:Date.now()}) : r.delete(); },
+  patchUser(id, patch){ return this.fs.collection('users').doc(id).update(patch); },
   removeItem(id, itemId){ return this.fs.collection('users').doc(id).update({extra: firebase.firestore.FieldValue.arrayRemove(itemId)}); },
   async adjust(id, kind, delta){
     const ref = this.fs.collection('users').doc(id), max = kind === 'reputation' ? CONFIG.REP_MAX : Infinity;
@@ -1379,16 +1387,35 @@ async function adjust(kind, sign, nOverride){
     if (val !== before) { await logAudit({targetId:x.id, targetNick:x.nick, kind:'adjust', cur:kind, delta:val - before}); loadAudit(); }
   } catch(e){ toast('Не удалось изменить: ' + authError(e), 'bad'); }
 }
-async function removeItem(itemId){
+/* выдать или забрать предмет; для вещей из купленного пака используется список returned */
+const inPack = (u, it) => !!it.pack && u.level >= it.pack && !(u.returned || []).includes(it.id);
+async function setItem(itemId, give){
   if (!isLeader(cur) || !selUser) return;
-  const x = allUsers.find(u => u.id === selUser); if (!x) return;
+  const x = allUsers.find(u => u.id === selUser), it = ITEM[itemId]; if (!x || !it) return;
+  let extra = (x.extra || []).filter(i => i !== itemId), ret = (x.returned || []).filter(i => i !== itemId);
+  if (give){ if (it.pack && x.level >= it.pack) {} else extra.push(itemId); }
+  else if (it.pack && x.level >= it.pack) ret.push(itemId);
   try {
-    await Backend.removeItem(selUser, itemId);
-    x.extra = (x.extra || []).filter(i => i !== itemId);
-    if (selUser === uid){ cur.extra = cur.extra.filter(i => i !== itemId); renderAll(); }
-    renderSettings(); toast(`У ${x.nick} забран предмет: ${ITEM[itemId].n}.`, 'good');
-    await logAudit({targetId:x.id, targetNick:x.nick, kind:'item', note:ITEM[itemId].n}); loadAudit();
-  } catch(e){ toast('Не удалось забрать предмет: ' + authError(e), 'bad'); }
+    await Backend.patchUser(selUser, {extra, returned: ret});
+    x.extra = extra; x.returned = ret;
+    if (selUser === uid){ cur.extra = extra; cur.returned = ret; renderAll(); }
+    renderSettings(); toast(give ? `${x.nick}: выдан предмет «${it.n}».` : `У ${x.nick} забран предмет: ${it.n}.`, 'good');
+    await logAudit({targetId:x.id, targetNick:x.nick, kind:'item', note:it.n + '|' + (give ? 'give' : 'take')}); loadAudit();
+  } catch(e){ toast('Не удалось изменить предметы: ' + authError(e), 'bad'); }
+}
+async function changeRank(sign){
+  if (!isLeader(cur) || !selUser) return;
+  const x = allUsers.find(u => u.id === selUser); if (!x || isVol(x)) return;
+  const from = x.level || 0, to = from + sign;
+  if (to < 0 || to > PACKS.length) return toast(sign > 0 ? 'Это уже высший пак.' : 'У игрока нет паков.', 'bad');
+  const ret = (x.returned || []).filter(id => ITEM[id] && ITEM[id].pack && ITEM[id].pack <= to);
+  try {
+    await Backend.patchUser(selUser, {level: to, returned: ret});
+    x.level = to; x.returned = ret;
+    if (selUser === uid){ cur.level = to; cur.returned = ret; renderAll(); refreshOutfit(); }
+    renderSettings(); toast(`${x.nick}: теперь «${RANKS[to]}».`, 'good');
+    await logAudit({targetId:x.id, targetNick:x.nick, kind:'rank', note:RANKS[from] + '|' + RANKS[to]}); loadAudit();
+  } catch(e){ toast('Не удалось изменить ранг: ' + authError(e), 'bad'); }
 }
 const ROLE_ACC = {deputy:'заместителем', io:'лидером ИО', member:'членом ИО', tech:'техником'};
 async function toggleRole(role){
@@ -1436,7 +1463,8 @@ function renderAudit(){
     if (r.kind === 'treasury') return `${A} изменил казну: ${esc(r.note)}`;
     if (r.kind === 'config') return `${A}: ${esc(r.note)}`;
     if (r.kind === 'order') return `${A} изменил главный приказ: «${esc(r.note)}»`;
-    if (r.kind === 'item') return `${A} забрал у ${T} предмет: ${esc(r.note)}`;
+    if (r.kind === 'item'){ const [nm, st] = String(r.note).split('|'); return st === 'give' ? `${A} выдал ${T} предмет: ${esc(nm)}` : `${A} забрал у ${T} предмет: ${esc(nm)}`; }
+    if (r.kind === 'rank'){ const [a, b] = String(r.note).split('|'); return `${A} изменил ранг ${T}: ${esc(a)} → ${esc(b)}`; }
     if (r.kind === 'role'){ const [role, st] = r.note.includes('|') ? r.note.split('|') : ['deputy', r.note === 'назначен' ? 'on' : 'off'], nm = ROLE_ACC[role] || role;
       return `${A}: ${T} ${st === 'on' ? 'назначен ' + nm : 'больше не ' + ({deputy:'заместитель', io:'лидер ИО', member:'член ИО', tech:'техник'}[role] || role)}`; }
     return esc(r.kind);
@@ -1576,7 +1604,7 @@ async function clearOrder(){
   catch(e){ toast('Не удалось снять приказ: ' + authError(e), 'bad'); }
 }
 /* ================== КОМПОНЕНТЫ И КРАФТ ================== */
-const hasItem = (u, id) => { const it = ITEM[id]; return !!it && (u.extra.includes(id) || (!!it.pack && u.level >= it.pack)); };
+const hasItem = (u, id) => { const it = ITEM[id]; return !!it && (u.extra.includes(id) || (!!it.pack && u.level >= it.pack && !(u.returned || []).includes(id))); };
 const techCost = v => techFlag ? Math.ceil(v / CONFIG.TECH_DIV) : v;
 function renderCraft(){
   const u = me(); if (!u || $('p-craft').hidden || isVol(u)) return;
@@ -1910,8 +1938,11 @@ function renderSettings(){
     const full = isLeader(u), owner = isOwner(u);
     $('adj-pl').hidden = isVol(sel); $('adj-vol').hidden = !isVol(sel) || !full; $('adj-items-wrap').hidden = isVol(sel) || !full;
     document.querySelectorAll('#adj-pl [data-full]').forEach(b => { b.hidden = !full; });
-    const items = (sel.extra || []).filter(id => ITEM[id]);
-    $('adj-items').innerHTML = items.length ? items.map(id => `<button class="chip" type="button" data-act="rm-item" data-id="${id}" title="Забрать предмет">${esc(ITEM[id].n)} ✕</button>`).join('') : '<em>нет</em>';
+    const has = [], can = [];
+    ITEMS.forEach(it => { const p = inPack(sel, it), e = (sel.extra || []).includes(it.id); (p || e ? has : can).push({it, p}); });
+    $('adj-items').innerHTML = has.length ? has.map(({it, p}) => `<button class="chip" type="button" data-act="rm-item" data-id="${esc(it.id)}" title="Забрать предмет">${esc(it.n)}${p ? ' (пак)' : ''} ✕</button>`).join('') : '<em>нет</em>';
+    $('adj-give').innerHTML = can.length ? can.map(({it}) => `<button class="chip add" type="button" data-act="give-item" data-id="${esc(it.id)}" title="Выдать предмет">+ ${esc(it.n)}</button>`).join('') : '<em>всё уже выдано</em>';
+    $('adj-rank').textContent = RANKS[sel.level || 0];
     const selOwner = CONFIG.LEADERS.some(n => n.toLowerCase() === String(sel.nick).toLowerCase()), lr = leaderRoles.get(sel.id);
     const dv = debts.get(sel.id) || 0;
     $('adj-debt-wrap').hidden = !full || isVol(sel) || !dv; $('adj-debt-v').textContent = money(dv);
@@ -2139,7 +2170,9 @@ document.addEventListener('click', e => {
   else if (a === 'debt-pay') repayDebt(false);
   else if (a === 'debt-all') repayDebt(true);
   else if (a === 'audit-refresh') loadAudit();
-  else if (a === 'rm-item') removeItem(b.dataset.id);
+  else if (a === 'rm-item') setItem(b.dataset.id, false);
+  else if (a === 'give-item') setItem(b.dataset.id, true);
+  else if (a === 'rank') changeRank(+b.dataset.s);
   else if (a === 'role') toggleRole(b.dataset.role);
   else if (a === 'logout'){ flushSave().finally(() => Backend.logout()); }
 });
